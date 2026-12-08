@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FuelTrack Pro — Smart Fleet & Expense Hub</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: absolute; left: 0; top: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 pb-24">
+
+  <!-- CLEAN TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 shadow-md flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-emerald-500 font-black flex items-center justify-center text-slate-950 text-lg shadow-sm shrink-0">⛽</div>
+      <div>
+        <h1 class="font-bold text-sm leading-tight">FuelTrack Pro</h1>
+        <p id="headerUserStatus" class="text-[10px] text-emerald-400 font-medium">🟢 Owner</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs border border-slate-700 flex items-center gap-1.5 transition">
+        <span>⚙️</span> Settings
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <div class="max-w-xl mx-auto px-4 py-4 space-y-4">
+
+    <!-- VEHICLE SELECTOR BAR (ALLOCATED WIDE SPACE FOR FULL UNTRUNCATED VEHICLE NAME) -->
+    <div id="vehicleSelectorBar" class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center justify-between gap-2.5">
+      <div class="flex-1 min-w-0">
+        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Active Vehicle</label>
+        <select id="selVehicle" onchange="onVehicleChange()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+      </div>
+      <div class="text-right shrink-0">
+        <span class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Last recorded odo</span>
+        <span id="topOdoBadge" class="inline-block px-2.5 py-2.5 rounded-xl bg-slate-900 text-emerald-400 font-mono font-bold text-xs">0 km</span>
+      </div>
+    </div>
+
+    <!-- CLEAN EMPTY STATE PROMPT WHEN NO VEHICLES EXIST YET -->
+    <div id="emptyGarageBanner" class="hidden bg-white rounded-3xl border-2 border-dashed border-slate-300 p-7 text-center space-y-3 shadow-sm">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 text-2xl flex items-center justify-center mx-auto">🚘</div>
+      <h2 class="font-black text-base text-slate-900">Your Vehicle Garage is Empty</h2>
+      <p class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">Add your first vehicle or join a Family Group using a Sync Code in Settings to start tracking fuel, trips, and expenses.</p>
+      <div class="pt-1">
+        <button onclick="openSettingsModal()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-md transition">⚙️ Open Settings → Add First Vehicle</button>
+      </div>
+    </div>
+
+    <!-- NON-DISTRACTING 3-STAGE COMPLIANCE & SERVICE ALERT BANNER BAR -->
+    <div id="smartAlertContainer" class="space-y-2 hidden"></div>
+
+    <!-- ORDERED NAVIGATION TABS: 1. FUEL, 2. TRIPS, 3. EXPENSES, 4. REPORTS -->
+    <div id="mainTabsBar" class="grid grid-cols-4 bg-white rounded-2xl border border-slate-200 p-1 shadow-sm">
+      <button onclick="switchTab('fuel')" id="tabBtn_fuel" class="tab-btn py-2.5 rounded-xl font-bold text-xs bg-emerald-600 text-white transition">⛽ Fuel</button>
+      <button onclick="switchTab('trips')" id="tabBtn_trips" class="tab-btn py-2.5 rounded-xl font-semibold text-xs text-slate-600 hover:bg-slate-50 transition">🛣️ Trips</button>
+      <button onclick="switchTab('expenses')" id="tabBtn_expenses" class="tab-btn py-2.5 rounded-xl font-semibold text-xs text-slate-600 hover:bg-slate-50 transition">🛠️ Expenses</button>
+      <button onclick="switchTab('reports')" id="tabBtn_reports" class="tab-btn py-2.5 rounded-xl font-semibold text-xs text-slate-600 hover:bg-slate-50 transition">📊 Reports</button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 1: FUEL FILLING (MAIN SCREEN)          -->
+    <!-- ========================================== -->
+    <section id="tab_fuel" class="space-y-5">
+      
+      <!-- MILEAGE, ESTIMATED RANGE & COST PER KM DASHBOARD -->
+      <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-5 shadow-lg space-y-4">
+        <div class="flex items-start justify-between gap-2 border-b border-slate-700/80 pb-3">
+          <div class="flex-1">
+            <span class="text-[10px] uppercase font-bold text-slate-400 block">Selected Vehicle</span>
+            <h2 id="dashVehName" class="text-lg font-black tracking-tight leading-snug break-words">---</h2>
+          </div>
+          <span id="dashRegNo" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 font-mono font-semibold text-[11px] text-emerald-400 shrink-0 mt-1">---</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="bg-slate-950/60 rounded-2xl p-3 border border-slate-700/60">
+            <span class="block text-[10px] uppercase font-bold text-slate-400">Last Full-Tank Mileage</span>
+            <span id="statLastMil" class="text-xl font-extrabold text-amber-400 mt-0.5 block">-- km/l</span>
+          </div>
+          <div class="bg-slate-950/60 rounded-2xl p-3 border border-slate-700/60">
+            <span class="block text-[10px] uppercase font-bold text-slate-400">Total Avg Mileage</span>
+            <span id="statTotalMil" class="text-xl font-extrabold text-emerald-400 mt-0.5 block">-- km/l</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="bg-emerald-950/50 border border-emerald-500/30 rounded-2xl p-3">
+            <span class="block text-[10px] uppercase font-bold text-emerald-400 tracking-wider">Estimated range</span>
+            <div id="statEstOdo" class="text-xl font-black text-white mt-0.5">--- km</div>
+          </div>
+          <div class="bg-sky-950/50 border border-sky-500/30 rounded-2xl p-3">
+            <span class="block text-[10px] uppercase font-bold text-sky-300 tracking-wider">Running Cost / km</span>
+            <div id="statCostPerKm" class="text-xl font-black text-white mt-0.5">₹-- /km</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLEAN FUEL REFILL FORM (WITH 3-FIELD AUTO-CALC) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base text-slate-900">Log Fuel Refill</h3>
+          <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/70">Enter any 2 of 3 price fields</span>
+        </div>
+
+        <form id="fuelForm" onsubmit="saveFuelEntry(event)" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Odometer (km)</label>
+              <input id="fOdo" type="number" step="0.1" oninput="updateLiveFuelPreview()" required placeholder="e.g. 45250" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+              <input id="fDate" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <!-- 3-FIELD AUTO-CALCULATOR: TOTAL PAID | LITERS | PRICE PER LITER -->
+          <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Total Paid (₹)</label>
+              <input id="fAmount" type="number" step="0.01" oninput="autoCalcFuel('amount')" placeholder="₹ 0.00" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-300 font-bold text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Liters / Units</label>
+              <input id="fQty" type="number" step="0.01" oninput="autoCalcFuel('qty')" placeholder="0.00 L" class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-300 font-bold text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-emerald-700 mb-1">Price/L (₹)</label>
+              <input id="fRate" type="number" step="0.01" oninput="autoCalcFuel('rate')" placeholder="₹/L" class="w-full px-2.5 py-2 rounded-xl bg-white border border-emerald-300 font-bold text-sm text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <!-- LIVE ESTIMATED RANGE & COST PER KM BOX INSIDE REFILL ENTRY -->
+          <div class="grid grid-cols-2 gap-2.5 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3">
+            <div>
+              <span class="block text-[10px] font-bold uppercase text-emerald-700">Estimated range</span>
+              <span id="liveEstRange" class="text-sm font-black text-slate-900 mt-0.5 block">--- km</span>
+              <span id="liveRangeSub" class="text-[10px] text-slate-500 block">Enter Odo & Liters</span>
+            </div>
+            <div class="border-l border-emerald-200 pl-2.5">
+              <span class="block text-[10px] font-bold uppercase text-sky-700">Est. Cost per km</span>
+              <span id="liveCostPerKm" class="text-sm font-black text-slate-900 mt-0.5 block">₹-- /km</span>
+              <span id="liveCostSub" class="text-[10px] text-slate-500 block">Based on recent mileage</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Pump / Location</label>
+              <input id="fNote" type="text" placeholder="Station / Location" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Filled By (Driver)</label>
+              <select id="fDriver" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold"></select>
+            </div>
+          </div>
+
+          <!-- FULL TANK REFILL CHECKBOX (UNTICKED BY DEFAULT) -->
+          <div class="flex items-center justify-between pt-1">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input id="fFullTank" type="checkbox" onchange="updateLiveFuelPreview()" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+              <span class="text-xs font-bold text-slate-700">Full tank refill</span>
+            </label>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-black text-sm shadow-md hover:bg-emerald-500 transition">Save Fuel Entry</button>
+        </form>
+      </div>
+
+      <!-- DEDICATED BOTTOM SECTION: VIEW ALL REFILLS FOR SPECIFIC VEHICLE -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <button type="button" onclick="toggleAllRefillsPanel()" id="btnViewAllRefills" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-between transition">
+          <span id="viewAllRefillsLabel">📋 View All Refills for Selected Vehicle</span>
+          <span id="viewAllRefillsArrow" class="text-emerald-400 font-black">▼</span>
+        </button>
+
+        <div id="allVehicleRefillsPanel" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <span id="refillCountBadge" class="text-[11px] font-bold text-slate-500">0 refills logged</span>
+            <span class="text-[10px] font-semibold text-slate-400">Latest First</span>
+          </div>
+          <div id="vehicleRefillHistoryList" class="space-y-2.5 max-h-96 overflow-y-auto pr-0.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: TRIP HISTORY & SEPARATE EXPORT      -->
+    <!-- ========================================== -->
+    <section id="tab_trips" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <h3 class="font-bold text-base text-slate-900">Log Trip Details</h3>
+        <form id="tripForm" onsubmit="addTrip(event)" class="space-y-3">
+          <input id="tripDesc" type="text" required placeholder="Route / Purpose (e.g. Kannur to Kozhikode)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-semibold" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Start Odo (km)</label>
+              <input id="tripStart" type="number" step="0.1" required placeholder="Start km" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">End Odo (km)</label>
+              <input id="tripEnd" type="number" step="0.1" required placeholder="End km" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Trip Date</label>
+              <input id="tripDate" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Driver / Member</label>
+              <select id="tripDriver" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold"></select>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 text-white font-black text-sm shadow-md hover:bg-indigo-500 transition">Save Trip Log</button>
+        </form>
+      </div>
+
+      <!-- TRIP EXPORT BAR -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500">Export Trip History (Date Range)</h4>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">From Date</label>
+            <input id="tripExpFrom" type="date" onchange="renderTrips()" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-medium" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">To Date</label>
+            <input id="tripExpTo" type="date" onchange="renderTrips()" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-medium" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="exportTripsCSV()" class="py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs hover:bg-emerald-100 transition">📄 Export Trips CSV</button>
+          <button onclick="printSection('Trip History Report', 'tripList')" class="py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs hover:bg-rose-100 transition">🖨️ Export Trips PDF</button>
+        </div>
+      </div>
+
+      <div id="tripList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: EXPENSES & MAINTENANCE              -->
+    <!-- ========================================== -->
+    <section id="tab_expenses" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
+        <h3 class="font-bold text-base text-slate-900">Add Vehicle Expense / Service</h3>
+        <form id="expForm" onsubmit="saveExpenseEntry(event)" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+              <select id="expCat" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold">
+                <option value="General Service">General Service / Oil</option>
+                <option value="Insurance Renewal">Insurance Renewal</option>
+                <option value="Pollution Certificate">Pollution Certificate (PUC)</option>
+                <option value="Tire / Alignment">Tire / Wheel Alignment</option>
+                <option value="Repair & Parts">Repair & Spare Parts</option>
+                <option value="Toll / Parking / Wash">Toll / Parking / Wash</option>
+                <option value="Other Expense">Other Expense</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Amount Paid (₹)</label>
+              <input id="expAmount" type="number" step="0.01" required placeholder="₹ 0.00" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Odometer (km)</label>
+              <input id="expOdo" type="number" step="0.1" required placeholder="Current km" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+              <input id="expDate" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Workshop / Notes</label>
+              <input id="expNote" type="text" placeholder="e.g. Authorized Service Center" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Paid By</label>
+              <select id="expDriver" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold"></select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-black text-sm shadow-md hover:bg-slate-800 transition">Save Expense</button>
+        </form>
+      </div>
+
+      <!-- EXPENSE HISTORY LIST -->
+      <div id="expenseList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: REPORTS & SEPARATE EXPORTS          -->
+    <!-- ========================================== -->
+    <section id="tab_reports" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base text-slate-900">Time-Frame Distance & Cost Analytics</h3>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">From Date</label>
+            <input id="rptFrom" type="date" onchange="renderReports()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">To Date</label>
+            <input id="rptTo" type="date" onchange="renderReports()" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-medium" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center pt-1">
+          <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100">
+            <span class="block text-[10px] uppercase font-bold text-indigo-700">Distance Driven</span>
+            <span id="rptDist" class="text-sm font-black text-indigo-900">0 km</span>
+          </div>
+          <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100">
+            <span class="block text-[10px] uppercase font-bold text-emerald-700">Fuel Spend</span>
+            <span id="rptFuelSpend" class="text-sm font-black text-emerald-900">₹0</span>
+          </div>
+          <div class="bg-amber-50 p-3 rounded-xl border border-amber-100">
+            <span class="block text-[10px] uppercase font-bold text-amber-700">Other Expense</span>
+            <span id="rptExpSpend" class="text-sm font-black text-amber-900">₹0</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-white rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase text-slate-300">Total Vehicle Spend (Selected Period)</span>
+          <span id="rptTotalSpend" class="text-base font-black text-emerald-400">₹0</span>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <span class="block text-[10px] font-bold uppercase text-slate-400">Separate CSV & PDF Exports</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportFuelCSV()" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500 transition">⛽ Export Fuel CSV</button>
+            <button onclick="exportExpensesCSV()" class="py-2.5 px-3 rounded-xl bg-amber-600 text-white font-bold text-xs hover:bg-amber-500 transition">🛠️ Export Expenses CSV</button>
+            <button onclick="exportTotalVehicleCSV()" class="py-2.5 px-3 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition">🚘 Total Vehicle CSV</button>
+            <button onclick="printSection('Complete Vehicle Ledger', 'txLedger')" class="py-2.5 px-3 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-500 transition">🖨️ Print / Save PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-500 px-1">Detailed Ledger (Showing ₹/Liter Rate)</h3>
+        <div id="txLedger" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- HIDDEN PRINT CONTAINER -->
+  <div id="printArea" class="hidden p-6 bg-white text-black"></div>
+
+  <!-- ========================================================= -->
+  <!-- SETTINGS MODAL (ROLE ISOLATION, PROFILE, VEHICLE GARAGE)  -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 sticky top-0 bg-white z-10">
+        <h2 class="font-black text-lg text-slate-900">⚙️ Settings & Family Hub</h2>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+
+      <!-- 1. ROLE / ACCOUNT SWITCHER & ISOLATION -->
+      <div class="bg-slate-900 text-white p-4 rounded-2xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">1. Active Account & Cloud Sync</span>
+          <div class="flex items-center gap-1.5">
+            <span id="cloudSyncPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-emerald-300 border border-slate-700">Connecting...</span>
+            <span id="roleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500 text-slate-950">FAMILY OWNER</span>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-300 mb-1">Switch Local Profile / Simulate Role:</label>
+          <select id="accountRoleSelect" onchange="switchActiveAccount()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white focus:outline-none"></select>
+        </div>
+        <p id="rolePermissionHint" class="text-[11px] text-slate-400 leading-relaxed">
+          Family Owner has ultimate control: add/delete vehicles, remove family members, and delete any logs.
+        </p>
+      </div>
+
+      <!-- 2. PROFILE & SET AS DEFAULT (IN-PLACE NAME UPDATE) -->
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
+        <h3 class="font-bold text-xs uppercase text-slate-500">2. Set as Default (Your Profile Name)</h3>
+        <div class="flex gap-2">
+          <input id="setDefaultUserName" type="text" placeholder="Enter your name" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold" />
+          <button onclick="updateDefaultUserNameInPlace()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500">Set as Default</button>
+        </div>
+        <p class="text-[11px] text-slate-500">Saving your name here sets you as the default driver and updates your existing record across all dropdowns without creating duplicates.</p>
+      </div>
+        <p class="text-[11px] text-slate-500">Editing your name here updates your existing record across the database and all dropdowns without creating a duplicate driver.</p>
+      </div>
+
+      <!-- 3. FAMILY GROUP MANAGEMENT -->
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-bold text-xs uppercase text-slate-500">3. Family Group & Live Sync</h3>
+          <div class="flex items-center gap-1.5">
+            <span id="familyInviteBadge" class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono text-[10px] font-bold">CODE: FT-9021</span>
+            <button type="button" onclick="copyFamilySyncCode()" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-[10px]">Copy</button>
+          </div>
+        </div>
+
+        <!-- OWNER VIEW: FAMILY MEMBERS LIST & INVITE -->
+        <div id="familyOwnerControls" class="space-y-2.5">
+          <div class="flex gap-2">
+            <input id="newFamilyMemberName" type="text" placeholder="Add Family Member Name" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold" />
+            <button onclick="addFamilyMember()" class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-500">+ Add</button>
+          </div>
+          <div id="familyMembersList" class="space-y-1.5"></div>
+          <p class="text-[10px] text-slate-500">Share code <strong id="ownerShareCodeText">FT-9021</strong> with family members so they can join on their phones.</p>
+        </div>
+
+        <!-- MEMBER VIEW: EXIT FAMILY GROUP -->
+        <div id="familyMemberControls" class="hidden space-y-2.5">
+          <p class="text-xs text-slate-600">You are synced with Family Group <strong id="memberShareCodeText">FT-9021</strong>. Exiting switches you to an isolated Individual workspace while keeping your historical entries intact in the family database.</p>
+          <button onclick="exitFamilyGroup()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-500">🚪 Exit Family Group</button>
+        </div>
+
+        <!-- INDIVIDUAL VIEW: START NEW FAMILY OR JOIN VIA SYNC CODE -->
+        <div id="individualFamilyControls" class="hidden space-y-2.5">
+          <p class="text-xs text-slate-600">You are in isolated Individual Mode. Family group data is hidden. Join an existing Family Group using its Sync Code or start your own.</p>
+          <div class="flex gap-2">
+            <input id="joinSyncCodeInput" type="text" placeholder="Enter Family Code (e.g. FT-9021)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono font-bold uppercase" />
+            <button onclick="joinFamilyByCode()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-500">🔗 Join</button>
+          </div>
+          <button onclick="startNewFamilyGroup()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500">🏠 Start New Family Group</button>
+        </div>
+      </div>
+
+      <!-- 4. DRIVER MANAGEMENT (NON-FAMILY DRIVERS ONLY REMOVABLE HERE) -->
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+        <h3 class="font-bold text-xs uppercase text-slate-500">4. Driver Management</h3>
+        <div class="flex gap-2">
+          <input id="newDriverInput" type="text" placeholder="Enter driver name" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold" />
+          <button onclick="addExternalDriver()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800">+ Add Driver</button>
+        </div>
+        <div id="driversList" class="space-y-1.5"></div>
+        <p class="text-[10px] text-slate-500">Note: Family members cannot be removed here; remove them from the Family Group above. Removing a driver preserves their historical logs.</p>
+      </div>
+
+      <!-- 5. VEHICLE GARAGE (RENAMED FROM FLEET GARAGE, MAX 20 VEHICLES) -->
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-xs uppercase text-slate-500">5. Vehicle Garage (Max 20)</h3>
+          <span id="vehCapBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">0 / 20</span>
+        </div>
+        <form onsubmit="addVehicle(event)" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="vehName" type="text" required placeholder="Full Vehicle Name" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold" />
+            <input id="vehReg" type="text" required placeholder="Registration No" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono font-bold uppercase" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="vehFuel" class="px-2.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold">
+              <option value="Petrol">Petrol</option>
+              <option value="Diesel">Diesel</option>
+              <option value="CNG">CNG</option>
+              <option value="EV">Electric</option>
+            </select>
+            <input id="vehTank" type="number" step="1" required placeholder="Tank (L)" class="px-2.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold" />
+            <input id="vehOdo" type="number" step="0.1" required placeholder="Start Odo" class="px-2.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold" />
+          </div>
+          <button type="submit" id="btnAddVeh" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800">+ Add Vehicle to Garage</button>
+        </form>
+        <div id="vehList" class="space-y-2 pt-2"></div>
+      </div>
+
+      <!-- 6. COMPLIANCE & SERVICING SCHEDULES -->
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
+        <h3 class="font-bold text-xs uppercase text-slate-500">6. Service, Insurance & PUC Schedules</h3>
+        <div id="remindersList" class="space-y-2"></div>
+      </div>
+
+      <!-- 7. DATA BACKUP & RESET -->
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
+        <h3 class="font-bold text-xs uppercase text-slate-500">7. Data Backup & Restore</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportAllDataJSON()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500">💾 Download Backup</button>
+          <button id="btnFactoryReset" onclick="promptFactoryReset()" class="py-2.5 rounded-xl bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 hover:bg-rose-200">⚠️ Factory Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVICE / COMPLIANCE UPDATE MODAL -->
+  <div id="serviceModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
+      <h3 id="servModalTitle" class="font-bold text-base text-slate-900">Update Compliance & Service</h3>
+      <input type="hidden" id="servVehId">
+      <form onsubmit="processComplianceUpdate(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Next Service Odometer (km)</label>
+          <input id="servNewOdo" type="number" step="0.1" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Next Service Date</label>
+          <input id="servNewDate" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-semibold text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Insurance Expiry</label>
+          <input id="servInsDate" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-semibold text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">PUC Expiry</label>
+          <input id="servPucDate" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-semibold text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button type="button" onclick="closeServiceModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancel</button>
+          <button type="submit" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">Save Schedule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRMATION MODAL -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-5 space-y-3 shadow-2xl text-center">
+      <h4 id="confirmTitle" class="font-bold text-base text-slate-900">Confirm Action</h4>
+      <p id="confirmMsg" class="text-xs text-slate-500">Are you sure?</p>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancel</button>
+        <button id="confirmActionBtn" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NON-BLOCKING TOAST NOTIFICATION -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl border border-slate-700 flex items-center gap-2 transition-all">
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage">Saved!</span>
+  </div>
+
+  <!-- FIREBASE JS SDK v10.12.2 (COMPAT FOR SINGLE-FILE RELIABILITY) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <!-- APPLICATION LOGIC WITH FIREBASE REALTIME SYNC, OFFLINE PERSISTENCE & PWA -->
+  <script>
+    const STORAGE_KEY = "FuelTrackPro_Blank_v6_State";
+    const MAX_VEHICLES = 20;
+    let refillsExpanded = false;
+    let activeTabName = "fuel";
+// ... existing code ... -->
+    function addDaysISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split("T")[0];
+    }
+
+    function generateFamilyCode() {
+      return "FT-" + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    const defaultState = {
+      activeUserId: "u_owner",
+      familyInviteCode: generateFamilyCode(),
+      accounts: [
+        { id: "u_owner", name: "", role: "owner", inFamily: true }
+      ],
+      drivers: [],
+      dismissedAlerts: {},
+      vehicles: [],
+      individualVehicles: [],
+      transactions: [],
+      trips: []
+    };
+
+    let dbState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.vehicles) && Array.isArray(parsed.accounts)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error("Error loading localStorage:", e);
+      }
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+// ... existing code ... -->
+    function getActiveDropdownDrivers() {
+      const user = getActiveUser();
+      const list = [];
+      if (user && user.name && user.name.trim()) {
+        list.push({ id: user.id, name: user.name.trim(), isFamily: user.inFamily, active: true });
+      }
+      if (isFamilyContext()) {
+        dbState.drivers.filter(d => d.active && d.id !== user.id && d.name && d.name.trim()).forEach(d => {
+          list.push(d);
+        });
+      }
+      return list;
+    }
+
+    // Toast & Confirm Helpers
+// ... existing code ... -->
+    function refreshAllUI() {
+      const user = getActiveUser();
+      const roleLabel = user.role === "owner" ? "Owner" : (user.inFamily ? "Member" : "Individual");
+      const displayName = user.name && user.name.trim() ? ` • ${user.name.trim()}` : "";
+      document.getElementById("headerUserStatus").textContent = `🟢 ${roleLabel}${displayName}`;
+
+      const visibleVehicles = getVisibleVehicles();
+      const hasVehicles = visibleVehicles.length > 0;
+
+      document.getElementById("vehicleSelectorBar").classList.toggle("hidden", !hasVehicles);
+      document.getElementById("emptyGarageBanner").classList.toggle("hidden", hasVehicles);
+      document.getElementById("mainTabsBar").classList.toggle("hidden", !hasVehicles);
+
+      if (!hasVehicles) {
+        document.getElementById("smartAlertContainer").classList.add("hidden");
+        ["fuel", "trips", "expenses", "reports"].forEach(t => {
+          document.getElementById(`tab_${t}`).classList.add("hidden");
+        });
+      } else {
+        ["fuel", "trips", "expenses", "reports"].forEach(t => {
+          document.getElementById(`tab_${t}`).classList.toggle("hidden", t !== activeTabName);
+        });
+      }
+
+      populateDropdowns();
+      if (hasVehicles) {
+        onVehicleChange();
+        renderTrips();
+        renderExpensesList();
+        renderReports();
+      }
+      renderSettingsLists();
+    }
+
+    function populateDropdowns() {
+      const user = getActiveUser();
+      const vSelect = document.getElementById("selVehicle");
+      const curV = vSelect.value;
+      const visibleVehicles = getVisibleVehicles();
+
+      // Display full untruncated vehicle name prominently in dropdown
+      vSelect.innerHTML = visibleVehicles.map(v => `<option value="${v.id}">${v.name}</option>`).join("");
+      if (curV && visibleVehicles.some(v => v.id === curV)) {
+        vSelect.value = curV;
+      }
+
+      const activeDrivers = getActiveDropdownDrivers();
+      const driverOptions = activeDrivers.length > 0
+        ? activeDrivers.map(d => `<option value="${d.id}" ${d.id === user.id ? "selected" : ""}>${d.name}</option>`).join("")
+        : `<option value="">Unassigned (Set name in Settings)</option>`;
+      ["fDriver", "tripDriver", "expDriver"].forEach(id => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = driverOptions;
+        if (prev && activeDrivers.some(d => d.id === prev)) el.value = prev;
+        else if (activeDrivers.some(d => d.id === user.id)) el.value = user.id;
+      });
+    }
+
+    // TAB NAVIGATION
+    window.switchTab = function(tabId) {
+      activeTabName = tabId;
+      ["fuel", "trips", "expenses", "reports"].forEach(t => {
+        document.getElementById(`tab_${t}`).classList.add("hidden");
+        document.getElementById(`tabBtn_${t}`).className = "tab-btn py-2.5 rounded-xl font-semibold text-xs text-slate-600 hover:bg-slate-50 transition";
+      });
+      document.getElementById(`tab_${tabId}`).classList.remove("hidden");
+      document.getElementById(`tabBtn_${tabId}`).className = "tab-btn py-2.5 rounded-xl font-bold text-xs bg-emerald-600 text-white transition";
+      
+      if (tabId === "trips") renderTrips();
+      if (tabId === "expenses") renderExpensesList();
+      if (tabId === "reports") renderReports();
+    };
+// ... existing code ... -->
+    window.saveFuelEntry = function(e) {
+      e.preventDefault();
+      const vehId = document.getElementById("selVehicle").value;
+      const vehicle = getVisibleVehicles().find(v => v.id === vehId);
+      if (!vehicle) return;
+
+      const user = getActiveUser();
+      const driverId = document.getElementById("fDriver").value;
+      const driverObj = getActiveDropdownDrivers().find(d => d.id === driverId) || { name: user.name || "Driver" };
+
+      const odo = parseFloat(document.getElementById("fOdo").value);
+// ... existing code ... -->
+      const user = getActiveUser();
+      const driverId = document.getElementById("tripDriver").value;
+      const driverObj = getActiveDropdownDrivers().find(d => d.id === driverId) || { name: user.name || "Driver" };
+
+      dbState.trips.push({
+// ... existing code ... -->
+      const user = getActiveUser();
+      const driverId = document.getElementById("expDriver").value;
+      const driverObj = getActiveDropdownDrivers().find(d => d.id === driverId) || { name: user.name || "Driver" };
+
+      dbState.transactions.push({
+// ... existing code ... -->
+    // Update existing user/driver record IN-PLACE without creating duplicate driver
+    window.updateDefaultUserNameInPlace = function() {
+      const newName = document.getElementById("setDefaultUserName").value.trim();
+      if (!newName) {
+        showToast("Please enter a valid name", true);
+        return;
+      }
+      const user = getActiveUser();
+      const oldName = user.name;
+      user.name = newName;
+
+      // Update driver record in-place if exists, or register once under user.id
+      const drv = dbState.drivers.find(d => d.id === user.id);
+      if (drv) {
+        drv.name = newName;
+        drv.active = true;
+      } else {
+        dbState.drivers.unshift({ id: user.id, name: newName, isFamily: user.inFamily, active: true });
+      }
+
+      // Update historical transaction & trip labels tied to this driverId
+      dbState.transactions.forEach(t => {
+        if (t.driverId === user.id || (oldName && t.member === oldName)) t.member = newName;
+      });
+      dbState.trips.forEach(tr => {
+        if (tr.driverId === user.id || (oldName && tr.member === oldName)) tr.member = newName;
+      });
+
+      saveState();
+      showToast(`Default name set to "${newName}"!`);
+    };
+// ... existing code ... -->
+    window.exitFamilyGroup = function() {
+      const user = getActiveUser();
+      if (user.role !== "member") return;
+      openConfirmModal(
+        "Exit Family Group?",
+        "You will leave the Family Group and switch to an isolated blank Individual account. Your past family entries remain safe in the family database.",
+        () => {
+          user.inFamily = false;
+          user.role = "individual";
+          const drv = dbState.drivers.find(d => d.id === user.id);
+          if (drv) drv.active = false;
+          saveState();
+          showToast("Exited Family Group — switched to blank Individual Mode");
+        }
+      );
+    };
+
+    window.startNewFamilyGroup = function() {
+      const user = getActiveUser();
+      const newCode = generateFamilyCode();
+      dbState.familyInviteCode = newCode;
+      user.role = "owner";
+      user.inFamily = true;
+      if (user.name && user.name.trim()) {
+        const drv = dbState.drivers.find(d => d.id === user.id);
+        if (drv) { drv.isFamily = true; drv.active = true; drv.name = user.name.trim(); }
+        else dbState.drivers.push({ id: user.id, name: user.name.trim(), isFamily: true, active: true });
+      }
+      saveState();
+      attachFamilyCloudListener();
+      showToast(`Created Family Group (${newCode})!`);
+    };
+
+    window.joinFamilyByCode = function() {
+      const rawCode = (document.getElementById("joinSyncCodeInput").value || "").trim().toUpperCase();
+      if (!rawCode) {
+        showToast("Enter a valid Family Sync Code", true);
+        return;
+      }
+      const user = getActiveUser();
+      dbState.familyInviteCode = rawCode;
+      user.role = "member";
+      user.inFamily = true;
+      if (user.name && user.name.trim()) {
+        const drv = dbState.drivers.find(d => d.id === user.id);
+        if (drv) { drv.isFamily = true; drv.active = true; drv.name = user.name.trim(); }
+        else dbState.drivers.push({ id: user.id, name: user.name.trim(), isFamily: true, active: true });
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dbState));
+      attachFamilyCloudListener();
+      refreshAllUI();
+      showToast(`Joined Family Group (${rawCode})!`);
+    };
+// ... existing code ... -->
+    function renderSettingsLists() {
+      const user = getActiveUser();
+      const isOwner = user.role === "owner";
+
+      // 1. Account Switcher & Role Badge
+      document.getElementById("accountRoleSelect").innerHTML = dbState.accounts.map(acc => {
+        const tag = acc.role === "owner" ? "Family Owner" : (acc.inFamily ? "Family Member" : "Individual");
+        const label = acc.name && acc.name.trim() ? acc.name.trim() : "Unnamed Profile";
+        return `<option value="${acc.id}" ${acc.id === user.id ? "selected" : ""}>${label} (${tag})</option>`;
+      }).join("");
+// ... existing code ... -->
+      // 3. Family Group Controls
+      const code = dbState.familyInviteCode || generateFamilyCode();
+      document.getElementById("familyInviteBadge").textContent = `CODE: ${code}`;
+      const ownerCodeText = document.getElementById("ownerShareCodeText");
+      if (ownerCodeText) ownerCodeText.textContent = code;
+      const memberCodeText = document.getElementById("memberShareCodeText");
+      if (memberCodeText) memberCodeText.textContent = code;
+
+      document.getElementById("familyOwnerControls").classList.toggle("hidden", !(user.inFamily && user.role === "owner"));
+      document.getElementById("familyMemberControls").classList.toggle("hidden", !(user.inFamily && user.role === "member"));
+      document.getElementById("individualFamilyControls").classList.toggle("hidden", user.inFamily);
+
+      if (user.inFamily && user.role === "owner") {
+        const famAccounts = dbState.accounts.filter(a => a.inFamily);
+        document.getElementById("familyMembersList").innerHTML = famAccounts.map(m => {
+          const displayMember = m.name && m.name.trim() ? m.name.trim() : "Unnamed Owner (Set name above)";
+          return `
+          <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 flex items-center justify-between">
+            <div>
+              <span class="font-bold text-xs text-slate-900">${displayMember}</span>
+              <span class="ml-1.5 text-[10px] font-bold uppercase ${m.role === "owner" ? "text-emerald-600" : "text-indigo-600"}">${m.role}</span>
+            </div>
+            ${m.role !== "owner"
+              ? `<button onclick="removeFamilyMemberByOwner('${m.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[10px]">Remove from Family</button>`
+              : `<span class="text-[10px] font-bold text-slate-400">Admin</span>`}
+          </div>
+        `;
+        }).join("");
+      }
+
+      // 4. Driver Management List
+      const activeDrivers = getActiveDropdownDrivers();
+      document.getElementById("driversList").innerHTML = activeDrivers.length > 0
+        ? activeDrivers.map(d => `
+          <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 flex items-center justify-between">
+            <div>
+              <span class="font-bold text-xs text-slate-900">👤 ${d.name}</span>
+              <span class="ml-1.5 text-[10px] font-semibold ${d.isFamily ? "text-indigo-600" : "text-slate-400"}">${d.isFamily ? "• Family Member" : "• Driver"}</span>
+            </div>
+            ${!d.isFamily
+              ? `<button onclick="removeNonFamilyDriver('${d.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[10px]">Remove</button>`
+              : `<span class="text-[10px] text-slate-400 font-semibold">Protected</span>`}
+          </div>
+        `).join("")
+        : `<p class="text-[11px] text-slate-400 italic py-1">No drivers added yet. Set your profile name above or add a driver.</p>`;
+
+      // 5. Vehicle Garage (Family Members CAN add, CANNOT delete)
+      const vehicles = getVisibleVehicles();
+      document.getElementById("vehCapBadge").textContent = `${vehicles.length} / ${MAX_VEHICLES}`;
+      document.getElementById("btnAddVeh").disabled = vehicles.length >= MAX_VEHICLES;
+
+      const canDeleteVehicle = !isFamilyContext() || isOwner;
+      document.getElementById("vehList").innerHTML = vehicles.length > 0
+        ? vehicles.map(v => `
+          <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="font-bold text-xs text-slate-900 block break-words">${v.name}</span>
+              <span class="block text-[10px] text-slate-500">${v.reg} • Odo: ${v.currentOdo} km • ${v.fuelType}</span>
+            </div>
+            ${canDeleteVehicle
+              ? `<button onclick="deleteVehicle('${v.id}')" class="text-[11px] font-bold text-rose-600 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 shrink-0">Delete</button>`
+              : `<span class="text-[10px] font-semibold text-slate-400 shrink-0">Owner-only delete</span>`}
+          </div>
+        `).join("")
+        : `<p class="text-[11px] text-slate-400 italic py-1">No vehicles in garage yet. Add your first vehicle above.</p>`;
+
+      // 6. Compliance & Service Schedules
+      document.getElementById("remindersList").innerHTML = vehicles.length > 0
+        ? vehicles.map(v => `
+          <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-xs text-slate-900 break-words">${v.name}</span>
+              <button onclick="openServiceModal('${v.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-500 shrink-0">Edit Dates</button>
+            </div>
+            <p class="text-[11px] text-slate-600">🔧 Service: <strong>${v.serviceOdo} km</strong> or <strong>${v.serviceDate}</strong></p>
+            <p class="text-[11px] text-slate-600">🛡️ Ins: <strong>${v.insDate}</strong> | 💨 PUC: <strong>${v.pucDate}</strong></p>
+          </div>
+        `).join("")
+        : `<p class="text-[11px] text-slate-400 italic py-1">Add a vehicle first to manage service, insurance, and PUC schedules.</p>`;
+
+      // 7. Factory Reset restricted to Owner in family mode
+      document.getElementById("btnFactoryReset").classList.toggle("hidden", isFamilyContext() && !isOwner);
+    }
+// ... existing code ... -->
+    window.deleteVehicle = function(id) {
+      const user = getActiveUser();
+      if (isFamilyContext() && user.role !== "owner") {
+        showToast("Family members cannot delete vehicles", true);
+        return;
+      }
+      openConfirmModal("Delete Vehicle?", "Remove this vehicle and all its logs?", () => {
+        if (isFamilyContext()) {
+          dbState.vehicles = dbState.vehicles.filter(v => v.id !== id);
+        } else {
+          dbState.individualVehicles = dbState.individualVehicles.filter(v => v.id !== id);
+        }
+        dbState.transactions = dbState.transactions.filter(t => t.vehId !== id);
+        dbState.trips = dbState.trips.filter(tr => tr.vehId !== id);
+        saveState();
+        showToast("Vehicle deleted");
+      });
+    };
+// ... existing code ... -->
