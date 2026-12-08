@@ -31,17 +31,73 @@
 </head>
 <body class="bg-slate-50 text-slate-900 pb-24">
 
-  <!-- CLEAN TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 shadow-md flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-emerald-500 font-black flex items-center justify-center text-slate-950 text-lg shadow-sm shrink-0">⛽</div>
-      <div>
-        <h1 class="font-bold text-sm leading-tight">FuelTrack Pro</h1>
-        <p id="headerUserStatus" class="text-[10px] text-emerald-400 font-medium">🟢 Owner</p>
+  <!-- ========================================================= -->
+  <!-- LOGIN / WELCOME GATE SCREEN (GOOGLE, EMAIL & GUEST MODE)  -->
+  <!-- ========================================================= -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 shadow-2xl border border-slate-200 my-auto">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-500 text-slate-950 font-black text-2xl flex items-center justify-center mx-auto shadow-md">⛽</div>
+        <h1 class="font-black text-xl text-slate-900 tracking-tight">FuelTrack Pro</h1>
+        <p class="text-xs text-slate-500 leading-relaxed">Sign in to sync your vehicles, fuel refills, trips, and family garage across all your devices.</p>
+      </div>
+
+      <!-- GOOGLE SIGN-IN BUTTON -->
+      <button type="button" onclick="signInWithGoogle()" class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-200 font-bold text-xs flex items-center justify-center gap-2.5 shadow-sm transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="relative flex py-1 items-center">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="flex-shrink mx-3 text-[10px] font-bold uppercase text-slate-400">or Email & Password</span>
+        <div class="flex-grow border-t border-slate-200"></div>
+      </div>
+
+      <!-- EMAIL & PASSWORD FORM -->
+      <form onsubmit="handleEmailAuth(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Email Address</label>
+          <input id="authEmail" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Password (min 6 chars)</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="submit" onclick="setAuthMode('login')" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-sm transition">Sign In</button>
+          <button type="submit" onclick="setAuthMode('register')" class="py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs shadow-sm transition">Create Account</button>
+        </div>
+      </form>
+
+      <div id="authErrorBox" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold"></div>
+
+      <div class="pt-2 border-t border-slate-100 text-center space-y-2">
+        <button type="button" onclick="continueAsGuest()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+          👤 Continue as Guest / Local Mode
+        </button>
+        <p class="text-[10px] text-slate-400">Guest mode saves locally on this phone and syncs via Family Code when online.</p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs border border-slate-700 flex items-center gap-1.5 transition">
+  </div>
+
+  <!-- CLEAN TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 shadow-md flex items-center justify-between">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-emerald-500 font-black flex items-center justify-center text-slate-950 text-lg shadow-sm shrink-0">⛽</div>
+      <div class="min-w-0">
+        <h1 class="font-bold text-sm leading-tight">FuelTrack Pro</h1>
+        <p id="headerUserStatus" class="text-[10px] text-emerald-400 font-medium truncate">🟢 Ready</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="headerSyncDot" class="px-2 py-1 rounded-lg bg-slate-800 text-[10px] font-bold text-slate-300 border border-slate-700">Local</span>
+      <button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs border border-slate-700 flex items-center gap-1.5 transition">
         <span>⚙️</span> Settings
       </button>
     </div>
@@ -50,8 +106,8 @@
   <!-- MAIN CONTAINER -->
   <div class="max-w-xl mx-auto px-4 py-4 space-y-4">
 
-    <!-- VEHICLE SELECTOR BAR (ALLOCATED WIDE SPACE FOR FULL UNTRUNCATED VEHICLE NAME) -->
-    <div id="vehicleSelectorBar" class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center justify-between gap-2.5">
+    <!-- VEHICLE SELECTOR BAR (WIDE UNTRUNCATED VEHICLE NAME DISPLAY) -->
+    <div id="vehicleSelectorBar" class="hidden bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center justify-between gap-2.5">
       <div class="flex-1 min-w-0">
         <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Active Vehicle</label>
         <select id="selVehicle" onchange="onVehicleChange()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
@@ -63,12 +119,13 @@
     </div>
 
     <!-- CLEAN EMPTY STATE PROMPT WHEN NO VEHICLES EXIST YET -->
-    <div id="emptyGarageBanner" class="hidden bg-white rounded-3xl border-2 border-dashed border-slate-300 p-7 text-center space-y-3 shadow-sm">
+    <div id="emptyGarageBanner" class="bg-white rounded-3xl border-2 border-dashed border-slate-300 p-7 text-center space-y-3.5 shadow-sm">
       <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 text-2xl flex items-center justify-center mx-auto">🚘</div>
       <h2 class="font-black text-base text-slate-900">Your Vehicle Garage is Empty</h2>
-      <p class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">Add your first vehicle or join a Family Group using a Sync Code in Settings to start tracking fuel, trips, and expenses.</p>
-      <div class="pt-1">
-        <button onclick="openSettingsModal()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-md transition">⚙️ Open Settings → Add First Vehicle</button>
+      <p class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">Add your first vehicle to begin logging fuel refills, trips, and expenses—or join a Family Group using a Sync Code.</p>
+      <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+        <button type="button" onclick="openSettingsModal('garage')" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-md transition">+ Add Your First Vehicle</button>
+        <button type="button" onclick="openSettingsModal('family')" class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition">🔗 Join Family Group</button>
       </div>
     </div>
 
@@ -76,22 +133,22 @@
     <div id="smartAlertContainer" class="space-y-2 hidden"></div>
 
     <!-- ORDERED NAVIGATION TABS: 1. FUEL, 2. TRIPS, 3. EXPENSES, 4. REPORTS -->
-    <div id="mainTabsBar" class="grid grid-cols-4 bg-white rounded-2xl border border-slate-200 p-1 shadow-sm">
-      <button onclick="switchTab('fuel')" id="tabBtn_fuel" class="tab-btn py-2.5 rounded-xl font-bold text-xs bg-emerald-600 text-white transition">⛽ Fuel</button>
-      <button onclick="switchTab('trips')" id="tabBtn_trips" class="tab-btn py-2.5 rounded-xl font-semibold text-xs text-slate-600 hover:bg-slate-50 transition">🛣️ Trips</button>
-      <button onclick="switchTab('expenses')" id="tabBtn_expenses" class="tab-btn py-2.5 rounded-xl font-semibold text-xs text-slate-600 hover:bg-slate-50 transition">🛠️ Expenses</button>
-      <button onclick="switchTab('reports')" id="tabBtn_reports" class="tab-btn py-2.5 rounded-xl font-semibold text-xs text-slate-600 hover:bg-slate-50 transition">📊 Reports</button>
+    <div id="mainTabsBar" class="hidden grid grid-cols-4 bg-white rounded-2xl border border-slate-200 p-1 shadow-sm">
+      <button type="button" onclick="switchTab('fuel')" id="tabBtn_fuel" class="tab-btn py-2.5 rounded-xl font-bold text-xs bg-emerald-600 text-white transition">⛽ Fuel</button>
+      <button type="button" onclick="switchTab('trips')" id="tabBtn_trips" class="tab-btn py-2.5 rounded-xl font-semibold text-xs text-slate-600 hover:bg-slate-50 transition">🛣️ Trips</button>
+      <button type="button" onclick="switchTab('expenses')" id="tabBtn_expenses" class="tab-btn py-2.5 rounded-xl font-semibold text-xs text-slate-600 hover:bg-slate-50 transition">🛠️ Expenses</button>
+      <button type="button" onclick="switchTab('reports')" id="tabBtn_reports" class="tab-btn py-2.5 rounded-xl font-semibold text-xs text-slate-600 hover:bg-slate-50 transition">📊 Reports</button>
     </div>
 
     <!-- ========================================== -->
     <!-- TAB 1: FUEL FILLING (MAIN SCREEN)          -->
     <!-- ========================================== -->
-    <section id="tab_fuel" class="space-y-5">
+    <section id="tab_fuel" class="hidden space-y-5">
       
       <!-- MILEAGE, ESTIMATED RANGE & COST PER KM DASHBOARD -->
       <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-5 shadow-lg space-y-4">
         <div class="flex items-start justify-between gap-2 border-b border-slate-700/80 pb-3">
-          <div class="flex-1">
+          <div class="flex-1 min-w-0">
             <span class="text-[10px] uppercase font-bold text-slate-400 block">Selected Vehicle</span>
             <h2 id="dashVehName" class="text-lg font-black tracking-tight leading-snug break-words">---</h2>
           </div>
@@ -256,8 +313,8 @@
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button onclick="exportTripsCSV()" class="py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs hover:bg-emerald-100 transition">📄 Export Trips CSV</button>
-          <button onclick="printSection('Trip History Report', 'tripList')" class="py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs hover:bg-rose-100 transition">🖨️ Export Trips PDF</button>
+          <button type="button" onclick="exportTripsCSV()" class="py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs hover:bg-emerald-100 transition">📄 Export Trips CSV</button>
+          <button type="button" onclick="printSection('Trip History Report', 'tripList')" class="py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs hover:bg-rose-100 transition">🖨️ Export Trips PDF</button>
         </div>
       </div>
 
@@ -362,10 +419,10 @@
         <div class="pt-2 border-t border-slate-100 space-y-2">
           <span class="block text-[10px] font-bold uppercase text-slate-400">Separate CSV & PDF Exports</span>
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="exportFuelCSV()" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500 transition">⛽ Export Fuel CSV</button>
-            <button onclick="exportExpensesCSV()" class="py-2.5 px-3 rounded-xl bg-amber-600 text-white font-bold text-xs hover:bg-amber-500 transition">🛠️ Export Expenses CSV</button>
-            <button onclick="exportTotalVehicleCSV()" class="py-2.5 px-3 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition">🚘 Total Vehicle CSV</button>
-            <button onclick="printSection('Complete Vehicle Ledger', 'txLedger')" class="py-2.5 px-3 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-500 transition">🖨️ Print / Save PDF</button>
+            <button type="button" onclick="exportFuelCSV()" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500 transition">⛽ Export Fuel CSV</button>
+            <button type="button" onclick="exportExpensesCSV()" class="py-2.5 px-3 rounded-xl bg-amber-600 text-white font-bold text-xs hover:bg-amber-500 transition">🛠️ Export Expenses CSV</button>
+            <button type="button" onclick="exportTotalVehicleCSV()" class="py-2.5 px-3 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition">🚘 Total Vehicle CSV</button>
+            <button type="button" onclick="printSection('Complete Vehicle Ledger', 'txLedger')" class="py-2.5 px-3 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-500 transition">🖨️ Print / Save PDF</button>
           </div>
         </div>
       </div>
@@ -382,31 +439,47 @@
   <div id="printArea" class="hidden p-6 bg-white text-black"></div>
 
   <!-- ========================================================= -->
-  <!-- SETTINGS MODAL (ROLE ISOLATION, PROFILE, VEHICLE GARAGE)  -->
+  <!-- SETTINGS MODAL (ACCOUNT, ROLE ISOLATION, VEHICLE GARAGE)  -->
   <!-- ========================================================= -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 space-y-5 shadow-2xl">
+  <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="settingsModalBody" class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 sticky top-0 bg-white z-10">
-        <h2 class="font-black text-lg text-slate-900">⚙️ Settings & Family Hub</h2>
-        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+        <h2 class="font-black text-lg text-slate-900">⚙️ Settings & Account Hub</h2>
+        <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
       </div>
 
-      <!-- 1. ROLE / ACCOUNT SWITCHER & ISOLATION -->
+      <!-- 1. ACCOUNT LOGIN, CLOUD SYNC & ROLE SWITCHER -->
       <div class="bg-slate-900 text-white p-4 rounded-2xl space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">1. Active Account & Cloud Sync</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">1. Account & Cloud Sync</span>
           <div class="flex items-center gap-1.5">
-            <span id="cloudSyncPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-emerald-300 border border-slate-700">Connecting...</span>
+            <span id="cloudSyncPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-emerald-300 border border-slate-700">Offline / Local</span>
             <span id="roleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500 text-slate-950">FAMILY OWNER</span>
           </div>
         </div>
+
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span id="authAccountLabel" class="block text-xs font-bold text-white truncate">Guest / Local Session</span>
+            <span id="authUidLabel" class="block text-[10px] font-mono text-slate-400 truncate">Not linked to Google/Email</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btnOpenLoginFromSettings" onclick="openLoginScreen()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px]">Sign In</button>
+            <button type="button" id="btnSignOut" onclick="signOutUser()" class="hidden px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-[11px]">Sign Out</button>
+          </div>
+        </div>
+
         <div>
-          <label class="block text-[11px] text-slate-300 mb-1">Switch Local Profile / Simulate Role:</label>
+          <label class="block text-[11px] text-slate-300 mb-1">Active Local Profile / Role:</label>
           <select id="accountRoleSelect" onchange="switchActiveAccount()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white focus:outline-none"></select>
         </div>
-        <p id="rolePermissionHint" class="text-[11px] text-slate-400 leading-relaxed">
-          Family Owner has ultimate control: add/delete vehicles, remove family members, and delete any logs.
-        </p>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <p id="rolePermissionHint" class="text-[11px] text-slate-400 leading-relaxed flex-1">
+            Family Owner has full control: add/delete vehicles, manage family members, and delete logs.
+          </p>
+          <button type="button" onclick="forceSyncNow()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 font-bold text-[10px] shrink-0">🔄 Sync Now</button>
+        </div>
       </div>
 
       <!-- 2. PROFILE & SET AS DEFAULT (IN-PLACE NAME UPDATE) -->
@@ -414,19 +487,17 @@
         <h3 class="font-bold text-xs uppercase text-slate-500">2. Set as Default (Your Profile Name)</h3>
         <div class="flex gap-2">
           <input id="setDefaultUserName" type="text" placeholder="Enter your name" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold" />
-          <button onclick="updateDefaultUserNameInPlace()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500">Set as Default</button>
+          <button type="button" onclick="updateDefaultUserNameInPlace()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500">Set as Default</button>
         </div>
-        <p class="text-[11px] text-slate-500">Saving your name here sets you as the default driver and updates your existing record across all dropdowns without creating duplicates.</p>
-      </div>
-        <p class="text-[11px] text-slate-500">Editing your name here updates your existing record across the database and all dropdowns without creating a duplicate driver.</p>
+        <p class="text-[11px] text-slate-500">Updates your existing driver profile across all dropdowns and logs without creating duplicates.</p>
       </div>
 
       <!-- 3. FAMILY GROUP MANAGEMENT -->
-      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+      <div id="settingsFamilySection" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h3 class="font-bold text-xs uppercase text-slate-500">3. Family Group & Live Sync</h3>
           <div class="flex items-center gap-1.5">
-            <span id="familyInviteBadge" class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono text-[10px] font-bold">CODE: FT-9021</span>
+            <span id="familyInviteBadge" class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono text-[10px] font-bold">CODE: FT-0000</span>
             <button type="button" onclick="copyFamilySyncCode()" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-[10px]">Copy</button>
           </div>
         </div>
@@ -435,26 +506,32 @@
         <div id="familyOwnerControls" class="space-y-2.5">
           <div class="flex gap-2">
             <input id="newFamilyMemberName" type="text" placeholder="Add Family Member Name" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold" />
-            <button onclick="addFamilyMember()" class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-500">+ Add</button>
+            <button type="button" onclick="addFamilyMember()" class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-500">+ Add</button>
           </div>
           <div id="familyMembersList" class="space-y-1.5"></div>
-          <p class="text-[10px] text-slate-500">Share code <strong id="ownerShareCodeText">FT-9021</strong> with family members so they can join on their phones.</p>
+          <div class="pt-1 border-t border-slate-200/80 space-y-2">
+            <p class="text-[10px] text-slate-500">Share code <strong id="ownerShareCodeText">FT-0000</strong> with family members, or join another Family Group below:</p>
+            <div class="flex gap-2">
+              <input id="ownerJoinCodeInput" type="text" placeholder="Join another code (e.g. FT-1234)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono font-bold uppercase" />
+              <button type="button" onclick="joinFamilyByCode('ownerJoinCodeInput')" class="px-3 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs hover:bg-slate-700">Join</button>
+            </div>
+          </div>
         </div>
 
         <!-- MEMBER VIEW: EXIT FAMILY GROUP -->
         <div id="familyMemberControls" class="hidden space-y-2.5">
-          <p class="text-xs text-slate-600">You are synced with Family Group <strong id="memberShareCodeText">FT-9021</strong>. Exiting switches you to an isolated Individual workspace while keeping your historical entries intact in the family database.</p>
-          <button onclick="exitFamilyGroup()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-500">🚪 Exit Family Group</button>
+          <p class="text-xs text-slate-600">You are synced with Family Group <strong id="memberShareCodeText">FT-0000</strong>. Exiting switches you to a completely blank isolated Individual workspace while preserving your past entries in the family database.</p>
+          <button type="button" onclick="exitFamilyGroup()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-500">🚪 Exit Family Group</button>
         </div>
 
         <!-- INDIVIDUAL VIEW: START NEW FAMILY OR JOIN VIA SYNC CODE -->
         <div id="individualFamilyControls" class="hidden space-y-2.5">
-          <p class="text-xs text-slate-600">You are in isolated Individual Mode. Family group data is hidden. Join an existing Family Group using its Sync Code or start your own.</p>
+          <p class="text-xs text-slate-600">You are in isolated Individual Mode. Join an existing Family Group using its Sync Code or start your own.</p>
           <div class="flex gap-2">
             <input id="joinSyncCodeInput" type="text" placeholder="Enter Family Code (e.g. FT-9021)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono font-bold uppercase" />
-            <button onclick="joinFamilyByCode()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-500">🔗 Join</button>
+            <button type="button" onclick="joinFamilyByCode('joinSyncCodeInput')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-500">🔗 Join</button>
           </div>
-          <button onclick="startNewFamilyGroup()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500">🏠 Start New Family Group</button>
+          <button type="button" onclick="startNewFamilyGroup()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500">🏠 Start New Family Group</button>
         </div>
       </div>
 
@@ -463,14 +540,14 @@
         <h3 class="font-bold text-xs uppercase text-slate-500">4. Driver Management</h3>
         <div class="flex gap-2">
           <input id="newDriverInput" type="text" placeholder="Enter driver name" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold" />
-          <button onclick="addExternalDriver()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800">+ Add Driver</button>
+          <button type="button" onclick="addExternalDriver()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800">+ Add Driver</button>
         </div>
         <div id="driversList" class="space-y-1.5"></div>
-        <p class="text-[10px] text-slate-500">Note: Family members cannot be removed here; remove them from the Family Group above. Removing a driver preserves their historical logs.</p>
+        <p class="text-[10px] text-slate-500">Family members are managed in Section 3 above. Removing a driver preserves their historical logs.</p>
       </div>
 
-      <!-- 5. VEHICLE GARAGE (RENAMED FROM FLEET GARAGE, MAX 20 VEHICLES) -->
-      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+      <!-- 5. VEHICLE GARAGE (MAX 20 VEHICLES) -->
+      <div id="settingsGarageSection" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-xs uppercase text-slate-500">5. Vehicle Garage (Max 20)</h3>
           <span id="vehCapBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">0 / 20</span>
@@ -505,8 +582,8 @@
       <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
         <h3 class="font-bold text-xs uppercase text-slate-500">7. Data Backup & Restore</h3>
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="exportAllDataJSON()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500">💾 Download Backup</button>
-          <button id="btnFactoryReset" onclick="promptFactoryReset()" class="py-2.5 rounded-xl bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 hover:bg-rose-200">⚠️ Factory Reset</button>
+          <button type="button" onclick="exportAllDataJSON()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500">💾 Download Backup</button>
+          <button type="button" id="btnFactoryReset" onclick="promptFactoryReset()" class="py-2.5 rounded-xl bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 hover:bg-rose-200">⚠️ Factory Reset</button>
         </div>
       </div>
     </div>
@@ -548,8 +625,8 @@
       <h4 id="confirmTitle" class="font-bold text-base text-slate-900">Confirm Action</h4>
       <p id="confirmMsg" class="text-xs text-slate-500">Are you sure?</p>
       <div class="grid grid-cols-2 gap-2 pt-2">
-        <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancel</button>
-        <button id="confirmActionBtn" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs">Confirm</button>
+        <button type="button" onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancel</button>
+        <button type="button" id="confirmActionBtn" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs">Confirm</button>
       </div>
     </div>
   </div>
@@ -565,13 +642,37 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-  <!-- APPLICATION LOGIC WITH FIREBASE REALTIME SYNC, OFFLINE PERSISTENCE & PWA -->
+  <!-- APPLICATION LOGIC WITH LOGIN GATE, FIREBASE REALTIME SYNC & BLANK-SAFE RENDERING -->
   <script>
-    const STORAGE_KEY = "FuelTrackPro_Blank_v6_State";
+    const STORAGE_KEY = "FuelTrackPro_Blank_v7_State";
+    const SESSION_KEY = "FuelTrackPro_Session_Choice";
     const MAX_VEHICLES = 20;
     let refillsExpanded = false;
     let activeTabName = "fuel";
-// ... existing code ... -->
+    let pendingAuthMode = "login";
+    let currentFirebaseUser = null;
+
+    // Pre-wired Firebase Configuration (fueltrack-pro-8ee96)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDDXARiJrsqFme9bnjqaJwpXl0No6uocKc",
+      authDomain: "fueltrack-pro-8ee96.firebaseapp.com",
+      databaseURL: "https://fueltrack-pro-8ee96-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "fueltrack-pro-8ee96",
+      storageBucket: "fueltrack-pro-8ee96.firebasestorage.app",
+      messagingSenderId: "142983686915",
+      appId: "1:142983686915:web:a8fc0b75353cfd744e1736"
+    };
+
+    let fbAuth = null;
+    let fbDb = null;
+    let familyRef = null;
+    let isApplyingRemoteUpdate = false;
+    let cloudSyncConnected = false;
+
+    function getTodayISO() {
+      return new Date().toISOString().split("T")[0];
+    }
+
     function addDaysISO(days) {
       const d = new Date();
       d.setDate(d.getDate() + days);
@@ -582,19 +683,21 @@
       return "FT-" + Math.floor(1000 + Math.random() * 9000);
     }
 
-    const defaultState = {
-      activeUserId: "u_owner",
-      familyInviteCode: generateFamilyCode(),
-      accounts: [
-        { id: "u_owner", name: "", role: "owner", inFamily: true }
-      ],
-      drivers: [],
-      dismissedAlerts: {},
-      vehicles: [],
-      individualVehicles: [],
-      transactions: [],
-      trips: []
-    };
+    function createBlankState() {
+      return {
+        activeUserId: "u_owner",
+        familyInviteCode: generateFamilyCode(),
+        accounts: [
+          { id: "u_owner", name: "", role: "owner", inFamily: true }
+        ],
+        drivers: [],
+        dismissedAlerts: {},
+        vehicles: [],
+        individualVehicles: [],
+        transactions: [],
+        trips: []
+      };
+    }
 
     let dbState = loadState();
 
@@ -603,16 +706,373 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.vehicles) && Array.isArray(parsed.accounts)) {
-            return parsed;
+          if (parsed && typeof parsed === "object") {
+            return {
+              activeUserId: parsed.activeUserId || "u_owner",
+              familyInviteCode: parsed.familyInviteCode || generateFamilyCode(),
+              accounts: Array.isArray(parsed.accounts) && parsed.accounts.length > 0
+                ? parsed.accounts
+                : [{ id: "u_owner", name: "", role: "owner", inFamily: true }],
+              drivers: Array.isArray(parsed.drivers) ? parsed.drivers : [],
+              dismissedAlerts: parsed.dismissedAlerts && typeof parsed.dismissedAlerts === "object" ? parsed.dismissedAlerts : {},
+              vehicles: Array.isArray(parsed.vehicles) ? parsed.vehicles : [],
+              individualVehicles: Array.isArray(parsed.individualVehicles) ? parsed.individualVehicles : [],
+              transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+              trips: Array.isArray(parsed.trips) ? parsed.trips : []
+            };
           }
         }
       } catch (e) {
         console.error("Error loading localStorage:", e);
       }
-      return JSON.parse(JSON.stringify(defaultState));
+      return createBlankState();
     }
-// ... existing code ... -->
+
+    function setSyncStatus(text, isOnline) {
+      cloudSyncConnected = !!isOnline;
+      const pill = document.getElementById("cloudSyncPill");
+      const dot = document.getElementById("headerSyncDot");
+      if (pill) {
+        pill.textContent = text;
+        pill.className = isOnline
+          ? "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-500/40"
+          : "px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-amber-300 border border-slate-700";
+      }
+      if (dot) {
+        dot.textContent = isOnline ? "🟢 Synced" : "🟡 Local";
+        dot.className = isOnline
+          ? "px-2 py-1 rounded-lg bg-emerald-950/90 text-[10px] font-bold text-emerald-300 border border-emerald-600/40"
+          : "px-2 py-1 rounded-lg bg-slate-800 text-[10px] font-bold text-amber-300 border border-slate-700";
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dbState));
+      } catch (e) {
+        console.error("Error saving localStorage:", e);
+      }
+      if (!isApplyingRemoteUpdate && fbDb && isFamilyContext() && dbState.familyInviteCode) {
+        pushFamilyStateToCloud();
+      }
+      refreshAllUI();
+    }
+
+    function pushFamilyStateToCloud() {
+      if (!fbDb || !isFamilyContext() || !dbState.familyInviteCode) return;
+      const code = dbState.familyInviteCode.trim().toUpperCase();
+      const payload = {
+        familyInviteCode: code,
+        accounts: dbState.accounts || [],
+        drivers: dbState.drivers || [],
+        dismissedAlerts: dbState.dismissedAlerts || {},
+        vehicles: dbState.vehicles || [],
+        transactions: dbState.transactions || [],
+        trips: dbState.trips || [],
+        updatedAt: Date.now()
+      };
+      fbDb.ref(`families/${code}`).set(payload).catch(err => {
+        console.warn("Cloud sync queued offline:", err.message);
+        setSyncStatus("Offline (Saved Locally)", false);
+      });
+    }
+
+    // Link authenticated Firebase user (Google or Email) to their saved Family Code in Firebase
+    function linkAuthenticatedUserProfile(user) {
+      if (!user || user.isAnonymous || !fbDb) return;
+      const userRef = fbDb.ref(`users/${user.uid}`);
+      userRef.once("value").then(snap => {
+        const record = snap.val();
+        if (record && record.familyInviteCode) {
+          dbState.familyInviteCode = record.familyInviteCode;
+          if (record.role) {
+            const activeAcc = getActiveUser();
+            activeAcc.role = record.role;
+            activeAcc.inFamily = record.inFamily !== false;
+            if (!activeAcc.name && (user.displayName || user.email)) {
+              activeAcc.name = user.displayName || user.email.split("@")[0];
+            }
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(dbState));
+          attachFamilyCloudListener();
+          refreshAllUI();
+        } else {
+          const activeAcc = getActiveUser();
+          if (!activeAcc.name && (user.displayName || user.email)) {
+            activeAcc.name = user.displayName || user.email.split("@")[0];
+            saveState();
+          }
+          userRef.set({
+            email: user.email || "",
+            displayName: user.displayName || activeAcc.name || "",
+            familyInviteCode: dbState.familyInviteCode,
+            role: activeAcc.role,
+            inFamily: activeAcc.inFamily,
+            updatedAt: Date.now()
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+
+    function saveUserCloudMetadata() {
+      if (!currentFirebaseUser || currentFirebaseUser.isAnonymous || !fbDb) return;
+      const activeAcc = getActiveUser();
+      fbDb.ref(`users/${currentFirebaseUser.uid}`).set({
+        email: currentFirebaseUser.email || "",
+        displayName: currentFirebaseUser.displayName || activeAcc.name || "",
+        familyInviteCode: dbState.familyInviteCode,
+        role: activeAcc.role,
+        inFamily: activeAcc.inFamily,
+        updatedAt: Date.now()
+      }).catch(() => {});
+    }
+
+    function attachFamilyCloudListener() {
+      if (!fbDb || !isFamilyContext() || !dbState.familyInviteCode) {
+        if (familyRef) { familyRef.off(); familyRef = null; }
+        setSyncStatus("Individual Local", false);
+        return;
+      }
+      if (familyRef) { familyRef.off(); }
+      const code = dbState.familyInviteCode.trim().toUpperCase();
+      familyRef = fbDb.ref(`families/${code}`);
+
+      familyRef.on("value", (snapshot) => {
+        const remote = snapshot.val();
+        setSyncStatus(`Synced (${code})`, true);
+        if (!remote) {
+          pushFamilyStateToCloud();
+          return;
+        }
+        isApplyingRemoteUpdate = true;
+        try {
+          if (Array.isArray(remote.vehicles)) dbState.vehicles = remote.vehicles;
+          if (Array.isArray(remote.transactions)) dbState.transactions = remote.transactions;
+          if (Array.isArray(remote.trips)) dbState.trips = remote.trips;
+          if (Array.isArray(remote.drivers)) dbState.drivers = remote.drivers;
+          if (remote.dismissedAlerts && typeof remote.dismissedAlerts === "object") {
+            dbState.dismissedAlerts = remote.dismissedAlerts;
+          }
+          if (Array.isArray(remote.accounts) && remote.accounts.length > 0) {
+            const currentId = dbState.activeUserId;
+            const localMe = dbState.accounts.find(a => a.id === currentId);
+            const merged = [...remote.accounts];
+            if (localMe && !merged.some(a => a.id === currentId)) {
+              merged.push(localMe);
+            }
+            dbState.accounts = merged;
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(dbState));
+          refreshAllUI();
+        } finally {
+          isApplyingRemoteUpdate = false;
+        }
+      }, (error) => {
+        console.warn("Firebase listener warning:", error.message);
+        setSyncStatus("Local / Offline", false);
+      });
+    }
+
+    // ==========================================
+    // LOGIN / AUTHENTICATION HANDLERS
+    // ==========================================
+    window.setAuthMode = function(mode) {
+      pendingAuthMode = mode;
+    };
+
+    window.openLoginScreen = function() {
+      closeSettingsModal();
+      document.getElementById("authErrorBox").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    };
+
+    function hideLoginScreen() {
+      document.getElementById("loginScreen").classList.add("hidden");
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById("authErrorBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    window.signInWithGoogle = function() {
+      if (!fbAuth) {
+        showAuthError("Firebase Auth is still initializing. Please try again in a moment.");
+        return;
+      }
+      document.getElementById("authErrorBox").classList.add("hidden");
+      const provider = new firebase.auth.GoogleAuthProvider();
+      fbAuth.signInWithPopup(provider)
+        .then((result) => {
+          localStorage.setItem(SESSION_KEY, "authenticated");
+          hideLoginScreen();
+          showToast(`Signed in as ${result.user.displayName || result.user.email}`);
+        })
+        .catch((err) => {
+          if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
+            fbAuth.signInWithRedirect(provider).catch(e => showAuthError(e.message));
+          } else {
+            showAuthError(err.message || "Google sign-in failed. Enable Google provider in Firebase Console or use Email / Guest.");
+          }
+        });
+    };
+
+    window.handleEmailAuth = function(e) {
+      e.preventDefault();
+      if (!fbAuth) {
+        showAuthError("Firebase Auth not ready.");
+        return;
+      }
+      document.getElementById("authErrorBox").classList.add("hidden");
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+
+      const op = pendingAuthMode === "register"
+        ? fbAuth.createUserWithEmailAndPassword(email, pass)
+        : fbAuth.signInWithEmailAndPassword(email, pass);
+
+      op.then((cred) => {
+        localStorage.setItem(SESSION_KEY, "authenticated");
+        hideLoginScreen();
+        showToast(pendingAuthMode === "register" ? "Account created & signed in!" : `Welcome back, ${cred.user.email}!`);
+      }).catch((err) => {
+        showAuthError(err.message || "Authentication failed.");
+      });
+    };
+
+    window.continueAsGuest = function() {
+      localStorage.setItem(SESSION_KEY, "guest");
+      hideLoginScreen();
+      if (fbAuth && !fbAuth.currentUser) {
+        fbAuth.signInAnonymously().catch(() => {
+          setSyncStatus("Local Mode", false);
+        });
+      }
+      refreshAllUI();
+      showToast("Continuing in Guest / Local Mode");
+    };
+
+    window.signOutUser = function() {
+      openConfirmModal(
+        "Sign Out?",
+        "You will be signed out of your cloud account on this device. Your cloud data remains safely stored.",
+        () => {
+          localStorage.removeItem(SESSION_KEY);
+          if (familyRef) { familyRef.off(); familyRef = null; }
+          if (fbAuth) {
+            fbAuth.signOut().catch(() => {});
+          }
+          currentFirebaseUser = null;
+          closeSettingsModal();
+          openLoginScreen();
+          showToast("Signed out");
+        }
+      );
+    };
+
+    window.forceSyncNow = function() {
+      if (fbDb && isFamilyContext()) {
+        pushFamilyStateToCloud();
+        attachFamilyCloudListener();
+        showToast("Sync triggered!");
+      } else {
+        showToast("Switched to Local storage sync");
+      }
+    };
+
+    function initFirebaseSync() {
+      try {
+        if (typeof firebase === "undefined") {
+          setSyncStatus("Offline / Local", false);
+          if (localStorage.getItem(SESSION_KEY) === "guest") hideLoginScreen();
+          return;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        fbAuth = firebase.auth();
+        fbDb = firebase.database();
+
+        fbDb.ref(".info/connected").on("value", (snap) => {
+          if (snap.val() === true && isFamilyContext()) {
+            setSyncStatus(`Synced (${dbState.familyInviteCode})`, true);
+          } else if (!snap.val()) {
+            setSyncStatus("Offline / Local", false);
+          }
+        });
+
+        fbAuth.getRedirectResult().catch(() => {});
+
+        fbAuth.onAuthStateChanged((user) => {
+          currentFirebaseUser = user;
+          const sessionChoice = localStorage.getItem(SESSION_KEY);
+
+          if (user) {
+            hideLoginScreen();
+            if (!user.isAnonymous) {
+              linkAuthenticatedUserProfile(user);
+            }
+            attachFamilyCloudListener();
+            refreshAllUI();
+          } else if (sessionChoice === "guest") {
+            hideLoginScreen();
+            fbAuth.signInAnonymously().catch(() => setSyncStatus("Local Mode", false));
+            refreshAllUI();
+          } else {
+            document.getElementById("loginScreen").classList.remove("hidden");
+            refreshAllUI();
+          }
+        });
+      } catch (err) {
+        console.warn("Firebase initialization fallback to local:", err);
+        setSyncStatus("Local Mode", false);
+        if (localStorage.getItem(SESSION_KEY) === "guest") hideLoginScreen();
+      }
+    }
+
+    function initPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><circle cx="96" cy="96" r="58" fill="#10b981"/><text x="96" y="114" font-size="64" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-weight="bold">⛽</text></svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: "FuelTrack Pro — Smart Fleet & Expense Hub",
+          short_name: "FuelTrack Pro",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#0f172a",
+          theme_color: "#0f172a",
+          icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(link);
+      } catch (e) {
+        console.warn("PWA setup skipped:", e);
+      }
+    }
+
+    // ==========================================
+    // ROLE & CONTEXT HELPERS (BLANK-SAFE)
+    // ==========================================
+    function getActiveUser() {
+      if (!Array.isArray(dbState.accounts) || dbState.accounts.length === 0) {
+        dbState.accounts = [{ id: "u_owner", name: "", role: "owner", inFamily: true }];
+      }
+      return dbState.accounts.find(a => a.id === dbState.activeUserId) || dbState.accounts[0];
+    }
+
+    function isFamilyContext() {
+      const u = getActiveUser();
+      return !!(u && u.inFamily);
+    }
+
+    function getVisibleVehicles() {
+      return isFamilyContext() ? (dbState.vehicles || []) : (dbState.individualVehicles || []);
+    }
+
     function getActiveDropdownDrivers() {
       const user = getActiveUser();
       const list = [];
@@ -620,7 +1080,7 @@
         list.push({ id: user.id, name: user.name.trim(), isFamily: user.inFamily, active: true });
       }
       if (isFamilyContext()) {
-        dbState.drivers.filter(d => d.active && d.id !== user.id && d.name && d.name.trim()).forEach(d => {
+        (dbState.drivers || []).filter(d => d && d.active && d.id !== user.id && d.name && d.name.trim()).forEach(d => {
           list.push(d);
         });
       }
@@ -628,12 +1088,61 @@
     }
 
     // Toast & Confirm Helpers
-// ... existing code ... -->
+    function showToast(msg, isError = false) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastIcon").textContent = isError ? "⚠️" : "✅";
+      document.getElementById("toastMessage").textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add("hidden"), 3000);
+    }
+
+    function openConfirmModal(title, msg, onConfirm) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMsg").textContent = msg;
+      const btn = document.getElementById("confirmActionBtn");
+      btn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.add("hidden");
+    }
+
+    // ==========================================
+    // INITIALIZATION & MASTER UI REFRESH
+    // ==========================================
+    window.addEventListener("DOMContentLoaded", () => {
+      const today = getTodayISO();
+      document.getElementById("fDate").value = today;
+      document.getElementById("tripDate").value = today;
+      document.getElementById("expDate").value = today;
+      document.getElementById("fFullTank").checked = false;
+
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      const pastISO = thirtyDaysAgo.toISOString().split("T")[0];
+      document.getElementById("rptFrom").value = pastISO;
+      document.getElementById("rptTo").value = today;
+      document.getElementById("tripExpFrom").value = pastISO;
+      document.getElementById("tripExpTo").value = today;
+
+      initPWA();
+      refreshAllUI();
+      initFirebaseSync();
+    });
+
     function refreshAllUI() {
       const user = getActiveUser();
       const roleLabel = user.role === "owner" ? "Owner" : (user.inFamily ? "Member" : "Individual");
-      const displayName = user.name && user.name.trim() ? ` • ${user.name.trim()}` : "";
-      document.getElementById("headerUserStatus").textContent = `🟢 ${roleLabel}${displayName}`;
+      const authName = currentFirebaseUser && !currentFirebaseUser.isAnonymous
+        ? (currentFirebaseUser.displayName || currentFirebaseUser.email || "")
+        : "";
+      const displayName = (user.name && user.name.trim()) || authName;
+      document.getElementById("headerUserStatus").textContent = `🟢 ${roleLabel}${displayName ? " • " + displayName : ""}`;
 
       const visibleVehicles = getVisibleVehicles();
       const hasVehicles = visibleVehicles.length > 0;
@@ -669,7 +1178,6 @@
       const curV = vSelect.value;
       const visibleVehicles = getVisibleVehicles();
 
-      // Display full untruncated vehicle name prominently in dropdown
       vSelect.innerHTML = visibleVehicles.map(v => `<option value="${v.id}">${v.name}</option>`).join("");
       if (curV && visibleVehicles.some(v => v.id === curV)) {
         vSelect.value = curV;
@@ -681,6 +1189,7 @@
         : `<option value="">Unassigned (Set name in Settings)</option>`;
       ["fDriver", "tripDriver", "expDriver"].forEach(id => {
         const el = document.getElementById(id);
+        if (!el) return;
         const prev = el.value;
         el.innerHTML = driverOptions;
         if (prev && activeDrivers.some(d => d.id === prev)) el.value = prev;
@@ -702,7 +1211,372 @@
       if (tabId === "expenses") renderExpensesList();
       if (tabId === "reports") renderReports();
     };
-// ... existing code ... -->
+
+    // ==========================================
+    // SMART 3-STAGE ALERTS ENGINE (14d / 7d / DUE)
+    // ==========================================
+    function getDaysRemaining(targetDateISO) {
+      const today = new Date(getTodayISO() + "T00:00:00");
+      const target = new Date(targetDateISO + "T00:00:00");
+      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function evaluateSmartAlerts(vehicle) {
+      if (!vehicle) return [];
+      const alerts = [];
+      const prefix = `${isFamilyContext() ? "fam" : "ind"}_${vehicle.id}`;
+
+      const insDays = getDaysRemaining(vehicle.insDate);
+      let insStage = null;
+      if (insDays <= 0) insStage = { code: "due", label: insDays === 0 ? "Due Today" : `Expired (${Math.abs(insDays)}d ago)`, severity: "high" };
+      else if (insDays <= 7) insStage = { code: "7d", label: `Due in ${insDays} days`, severity: "med" };
+      else if (insDays <= 14) insStage = { code: "14d", label: `Due in ${insDays} days`, severity: "low" };
+
+      if (insStage) {
+        const key = `${prefix}_ins_${vehicle.insDate}_${insStage.code}`;
+        if (!dbState.dismissedAlerts[key]) {
+          alerts.push({
+            key, vehId: vehicle.id, type: "ins", icon: "🛡️",
+            title: `Insurance Renewal — ${insStage.label}`,
+            sub: `Policy expiry: ${vehicle.insDate}`,
+            severity: insStage.severity
+          });
+        }
+      }
+
+      const pucDays = getDaysRemaining(vehicle.pucDate);
+      let pucStage = null;
+      if (pucDays <= 0) pucStage = { code: "due", label: pucDays === 0 ? "Due Today" : `Expired (${Math.abs(pucDays)}d ago)`, severity: "high" };
+      else if (pucDays <= 7) pucStage = { code: "7d", label: `Due in ${pucDays} days`, severity: "med" };
+      else if (pucDays <= 14) pucStage = { code: "14d", label: `Due in ${pucDays} days`, severity: "low" };
+
+      if (pucStage) {
+        const key = `${prefix}_puc_${vehicle.pucDate}_${pucStage.code}`;
+        if (!dbState.dismissedAlerts[key]) {
+          alerts.push({
+            key, vehId: vehicle.id, type: "puc", icon: "💨",
+            title: `PUC Certificate — ${pucStage.label}`,
+            sub: `Certificate expiry: ${vehicle.pucDate}`,
+            severity: pucStage.severity
+          });
+        }
+      }
+
+      const servDays = getDaysRemaining(vehicle.serviceDate);
+      const kmLeft = vehicle.serviceOdo - vehicle.currentOdo;
+
+      let dateStage = null;
+      if (servDays <= 0) dateStage = { rank: 3, code: "due", text: servDays === 0 ? "Service Date Due Today" : `Service Overdue by ${Math.abs(servDays)}d`, severity: "high" };
+      else if (servDays <= 7) dateStage = { rank: 2, code: "7d", text: `Service Date in ${servDays} days (${vehicle.serviceDate})`, severity: "med" };
+      else if (servDays <= 14) dateStage = { rank: 1, code: "14d", text: `Service Date in ${servDays} days (${vehicle.serviceDate})`, severity: "low" };
+
+      let odoStage = null;
+      if (kmLeft <= 0) odoStage = { rank: 3, code: "due", text: `Service Odo Reached (${vehicle.serviceOdo} km)`, severity: "high" };
+      else if (kmLeft <= 350) odoStage = { rank: 2, code: "7d", text: `Only ${Math.round(kmLeft)} km left before ${vehicle.serviceOdo} km`, severity: "med" };
+      else if (kmLeft <= 700) odoStage = { rank: 1, code: "14d", text: `${Math.round(kmLeft)} km left before ${vehicle.serviceOdo} km`, severity: "low" };
+
+      let chosenService = null;
+      if (dateStage && odoStage) {
+        chosenService = odoStage.rank >= dateStage.rank
+          ? { ...odoStage, trigger: "odo" }
+          : { ...dateStage, trigger: "date" };
+      } else if (odoStage) {
+        chosenService = { ...odoStage, trigger: "odo" };
+      } else if (dateStage) {
+        chosenService = { ...dateStage, trigger: "date" };
+      }
+
+      if (chosenService) {
+        const key = `${prefix}_srv_${vehicle.serviceDate}_${vehicle.serviceOdo}_${chosenService.code}`;
+        if (!dbState.dismissedAlerts[key]) {
+          alerts.push({
+            key, vehId: vehicle.id, type: "service", icon: "🔧",
+            title: `Next Service — ${chosenService.text}`,
+            sub: `Target: ${vehicle.serviceOdo} km or ${vehicle.serviceDate}`,
+            severity: chosenService.severity
+          });
+        }
+      }
+
+      return alerts;
+    }
+
+    window.dismissAlertBanner = function(alertKey) {
+      dbState.dismissedAlerts[alertKey] = true;
+      saveState();
+    };
+
+    window.markAlertDone = function(vehId, alertType) {
+      const v = getVisibleVehicles().find(item => item.id === vehId);
+      if (!v) return;
+      if (alertType === "ins") {
+        v.insDate = addDaysISO(365);
+        showToast(`Insurance renewed until ${v.insDate}`);
+      } else if (alertType === "puc") {
+        v.pucDate = addDaysISO(180);
+        showToast(`PUC renewed until ${v.pucDate}`);
+      } else if (alertType === "service") {
+        v.serviceOdo = v.currentOdo + 10000;
+        v.serviceDate = addDaysISO(180);
+        showToast(`Next service updated to ${v.serviceOdo} km / ${v.serviceDate}`);
+      }
+      saveState();
+    };
+
+    function renderSmartAlerts(vehicle) {
+      const container = document.getElementById("smartAlertContainer");
+      const activeAlerts = evaluateSmartAlerts(vehicle);
+      if (activeAlerts.length === 0) {
+        container.classList.add("hidden");
+        container.innerHTML = "";
+        return;
+      }
+      container.classList.remove("hidden");
+      container.innerHTML = activeAlerts.map(a => {
+        const styleMap = {
+          high: "bg-rose-50 border-rose-200 text-rose-900",
+          med: "bg-amber-50 border-amber-200 text-amber-900",
+          low: "bg-sky-50 border-sky-200 text-sky-900"
+        };
+        const btnMap = {
+          high: "bg-rose-600 hover:bg-rose-500 text-white",
+          med: "bg-amber-600 hover:bg-amber-500 text-white",
+          low: "bg-sky-600 hover:bg-sky-500 text-white"
+        };
+        return `
+          <div class="rounded-2xl border px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm ${styleMap[a.severity]}">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="text-base mt-0.5 shrink-0">${a.icon}</span>
+              <div class="min-w-0">
+                <p class="font-bold text-xs leading-snug break-words">${a.title}</p>
+                <p class="text-[10px] opacity-80 truncate">${a.sub}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="markAlertDone('${a.vehId}', '${a.type}')" class="px-2.5 py-1 rounded-lg font-bold text-[10px] shadow-sm transition ${btnMap[a.severity]}">Done</button>
+              <button type="button" onclick="dismissAlertBanner('${a.key}')" title="Dismiss reminder" class="w-6 h-6 rounded-lg bg-black/5 hover:bg-black/10 font-bold text-xs flex items-center justify-center">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ==========================================
+    // VEHICLE SELECTION & MILEAGE CALCULATIONS
+    // ==========================================
+    function getVehicleStats(vehicle) {
+      const fuelLogs = (dbState.transactions || [])
+        .filter(t => t.vehId === vehicle.id && t.type === "Fuel")
+        .sort((a, b) => a.odo - b.odo);
+
+      let lastMil = 0;
+      let totalMil = 0;
+      let latestRate = 0;
+
+      if (fuelLogs.length > 0) {
+        const lastEntry = fuelLogs[fuelLogs.length - 1];
+        latestRate = lastEntry.rate || (lastEntry.qty > 0 ? lastEntry.amount / lastEntry.qty : 0);
+      }
+
+      if (fuelLogs.length >= 2) {
+        const totalDist = fuelLogs[fuelLogs.length - 1].odo - fuelLogs[0].odo;
+        let totalFuelUsed = 0;
+        for (let i = 1; i < fuelLogs.length; i++) {
+          totalFuelUsed += fuelLogs[i].qty;
+        }
+        if (totalDist > 0 && totalFuelUsed > 0) {
+          totalMil = totalDist / totalFuelUsed;
+        }
+
+        const fullLogs = fuelLogs.filter(l => l.fullTank);
+        if (fullLogs.length >= 2) {
+          const lastFull = fullLogs[fullLogs.length - 1];
+          const prevFull = fullLogs[fullLogs.length - 2];
+          let fuelBetween = 0;
+          for (let i = 0; i < fuelLogs.length; i++) {
+            if (fuelLogs[i].odo > prevFull.odo && fuelLogs[i].odo <= lastFull.odo) {
+              fuelBetween += fuelLogs[i].qty;
+            }
+          }
+          const distBetween = lastFull.odo - prevFull.odo;
+          if (distBetween > 0 && fuelBetween > 0) {
+            lastMil = distBetween / fuelBetween;
+          }
+        } else {
+          const prev = fuelLogs[fuelLogs.length - 2];
+          const curr = fuelLogs[fuelLogs.length - 1];
+          if (curr.odo > prev.odo && curr.qty > 0) {
+            lastMil = (curr.odo - prev.odo) / curr.qty;
+          }
+        }
+      }
+
+      const activeMil = lastMil > 0 ? lastMil : totalMil;
+      const costPerKm = (activeMil > 0 && latestRate > 0) ? (latestRate / activeMil) : 0;
+
+      return { fuelLogs, lastMil, totalMil, activeMil, latestRate, costPerKm };
+    }
+
+    window.onVehicleChange = function() {
+      const vehId = document.getElementById("selVehicle").value;
+      const vehicle = getVisibleVehicles().find(v => v.id === vehId);
+      if (!vehicle) return;
+
+      document.getElementById("topOdoBadge").textContent = `${vehicle.currentOdo} km`;
+      document.getElementById("dashVehName").textContent = vehicle.name;
+      document.getElementById("dashRegNo").textContent = vehicle.reg;
+
+      document.getElementById("fOdo").placeholder = `Last: ${vehicle.currentOdo}`;
+      document.getElementById("tripStart").value = vehicle.currentOdo;
+      document.getElementById("expOdo").value = vehicle.currentOdo;
+
+      document.getElementById("viewAllRefillsLabel").textContent = `📋 View All Refills for ${vehicle.name}`;
+
+      const stats = getVehicleStats(vehicle);
+      document.getElementById("statLastMil").textContent = stats.lastMil > 0 ? `${stats.lastMil.toFixed(2)} km/l` : "-- km/l";
+      document.getElementById("statTotalMil").textContent = stats.totalMil > 0 ? `${stats.totalMil.toFixed(2)} km/l` : "-- km/l";
+      document.getElementById("statCostPerKm").textContent = stats.costPerKm > 0 ? `₹${stats.costPerKm.toFixed(2)} /km` : "₹-- /km";
+
+      const estRangeKm = stats.activeMil > 0 ? Math.round(vehicle.tank * stats.activeMil) : 0;
+      const nextEstOdo = estRangeKm > 0 ? Math.round(vehicle.currentOdo + estRangeKm) : 0;
+      document.getElementById("statEstOdo").textContent = estRangeKm > 0 ? `${estRangeKm} km (to ${nextEstOdo} km)` : "--- km";
+
+      renderSmartAlerts(vehicle);
+      updateLiveFuelPreview();
+      renderVehicleRefillHistory(vehicle);
+      renderTrips();
+      renderExpensesList();
+      renderReports();
+    };
+
+    // ==========================================
+    // VIEW ALL REFILLS FOR SPECIFIC VEHICLE
+    // ==========================================
+    window.toggleAllRefillsPanel = function() {
+      refillsExpanded = !refillsExpanded;
+      const panel = document.getElementById("allVehicleRefillsPanel");
+      const arrow = document.getElementById("viewAllRefillsArrow");
+      if (refillsExpanded) {
+        panel.classList.remove("hidden");
+        arrow.textContent = "▲";
+      } else {
+        panel.classList.add("hidden");
+        arrow.textContent = "▼";
+      }
+    };
+
+    function renderVehicleRefillHistory(vehicle) {
+      const user = getActiveUser();
+      const canDelete = !isFamilyContext() || user.role === "owner";
+      const refills = (dbState.transactions || [])
+        .filter(t => t.vehId === vehicle.id && t.type === "Fuel")
+        .sort((a, b) => new Date(b.date) - new Date(a.date) || b.odo - a.odo);
+
+      document.getElementById("refillCountBadge").textContent = `${refills.length} refill${refills.length === 1 ? "" : "s"} logged`;
+      const container = document.getElementById("vehicleRefillHistoryList");
+
+      if (refills.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No fuel refills recorded for ${vehicle.name} yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = refills.map(r => {
+        const rateStr = r.rate ? `₹${Number(r.rate).toFixed(2)}/L` : (r.qty > 0 ? `₹${(r.amount / r.qty).toFixed(2)}/L` : "");
+        return `
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-xs text-slate-900">${r.date}</span>
+                <span class="text-[10px] font-mono font-bold bg-white border border-slate-200 px-1.5 py-0.5 rounded text-slate-700">${r.odo} km</span>
+                ${r.fullTank ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">Full Tank</span>` : `<span class="text-[10px] font-semibold bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">Partial</span>`}
+              </div>
+              <p class="text-[11px] text-slate-600 mt-1">${Number(r.qty).toFixed(2)} L @ ${rateStr} • By <strong>${r.member || "Driver"}</strong></p>
+              ${r.note ? `<p class="text-[10px] text-slate-400 truncate">${r.note}</p>` : ""}
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-black text-sm text-emerald-700 block">₹${Number(r.amount).toFixed(0)}</span>
+              ${canDelete ? `<button type="button" onclick="deleteTransaction('${r.id}')" class="text-[10px] font-bold text-rose-500 hover:underline mt-0.5">Delete</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ==========================================
+    // 3-FIELD AUTO-CALCULATOR & LIVE RANGE PREVIEW
+    // ==========================================
+    let lastEditedFields = [];
+
+    window.autoCalcFuel = function(changedField) {
+      lastEditedFields = lastEditedFields.filter(f => f !== changedField);
+      lastEditedFields.push(changedField);
+      if (lastEditedFields.length > 2) lastEditedFields.shift();
+
+      const amtEl = document.getElementById("fAmount");
+      const qtyEl = document.getElementById("fQty");
+      const rateEl = document.getElementById("fRate");
+
+      const amt = parseFloat(amtEl.value);
+      const qty = parseFloat(qtyEl.value);
+      const rate = parseFloat(rateEl.value);
+
+      const missing = ["amount", "qty", "rate"].find(f => !lastEditedFields.includes(f));
+
+      if (lastEditedFields.length === 2) {
+        if (missing === "rate" && amt > 0 && qty > 0) {
+          rateEl.value = (amt / qty).toFixed(2);
+        } else if (missing === "qty" && amt > 0 && rate > 0) {
+          qtyEl.value = (amt / rate).toFixed(2);
+        } else if (missing === "amount" && qty > 0 && rate > 0) {
+          amtEl.value = (qty * rate).toFixed(2);
+        }
+      }
+      updateLiveFuelPreview();
+    };
+
+    window.updateLiveFuelPreview = function() {
+      const vehId = document.getElementById("selVehicle").value;
+      const vehicle = getVisibleVehicles().find(v => v.id === vehId);
+      if (!vehicle) return;
+
+      const stats = getVehicleStats(vehicle);
+      const enteredOdo = parseFloat(document.getElementById("fOdo").value) || vehicle.currentOdo;
+      const enteredQty = parseFloat(document.getElementById("fQty").value) || 0;
+      const enteredRate = parseFloat(document.getElementById("fRate").value) || stats.latestRate;
+      const isFull = document.getElementById("fFullTank").checked;
+
+      let effectiveMil = stats.activeMil;
+      if (isFull && enteredOdo > vehicle.currentOdo && enteredQty > 0) {
+        effectiveMil = (enteredOdo - vehicle.currentOdo) / enteredQty;
+      }
+
+      const rangeEl = document.getElementById("liveEstRange");
+      const rangeSub = document.getElementById("liveRangeSub");
+      const costEl = document.getElementById("liveCostPerKm");
+      const costSub = document.getElementById("liveCostSub");
+
+      if (effectiveMil > 0) {
+        const fuelAvailable = isFull ? vehicle.tank : (enteredQty > 0 ? Math.min(vehicle.tank, enteredQty) : vehicle.tank);
+        const estAddedKm = Math.round(fuelAvailable * effectiveMil);
+        const estTargetOdo = Math.round(enteredOdo + estAddedKm);
+        rangeEl.textContent = `${estAddedKm} km (to ${estTargetOdo} km)`;
+        rangeSub.textContent = `@ ${effectiveMil.toFixed(1)} km/l`;
+      } else {
+        rangeEl.textContent = "--- km";
+        rangeSub.textContent = "Needs 2 fuel logs for avg";
+      }
+
+      if (effectiveMil > 0 && enteredRate > 0) {
+        const cpk = enteredRate / effectiveMil;
+        costEl.textContent = `₹${cpk.toFixed(2)} /km`;
+        costSub.textContent = `@ ₹${enteredRate.toFixed(2)}/L`;
+      } else {
+        costEl.textContent = "₹-- /km";
+        costSub.textContent = "Enter rate & mileage";
+      }
+    };
+
+    // SAVE FUEL ENTRY
     window.saveFuelEntry = function(e) {
       e.preventDefault();
       const vehId = document.getElementById("selVehicle").value;
@@ -714,20 +1588,385 @@
       const driverObj = getActiveDropdownDrivers().find(d => d.id === driverId) || { name: user.name || "Driver" };
 
       const odo = parseFloat(document.getElementById("fOdo").value);
-// ... existing code ... -->
+      const date = document.getElementById("fDate").value;
+      let amount = parseFloat(document.getElementById("fAmount").value) || 0;
+      let qty = parseFloat(document.getElementById("fQty").value) || 0;
+      let rate = parseFloat(document.getElementById("fRate").value) || 0;
+
+      if (amount > 0 && qty > 0 && rate <= 0) rate = amount / qty;
+      else if (amount > 0 && rate > 0 && qty <= 0) qty = amount / rate;
+      else if (qty > 0 && rate > 0 && amount <= 0) amount = qty * rate;
+
+      if (amount <= 0 || qty <= 0) {
+        showToast("Enter at least two of Total Paid, Liters, or Price/L", true);
+        return;
+      }
+
+      const fullTank = document.getElementById("fFullTank").checked;
+      const note = document.getElementById("fNote").value.trim();
+
+      dbState.transactions.push({
+        id: "tx_" + Date.now(),
+        vehId,
+        type: "Fuel",
+        category: "Fuel Refill",
+        odo,
+        date,
+        amount: parseFloat(amount.toFixed(2)),
+        qty: parseFloat(qty.toFixed(2)),
+        rate: parseFloat(rate.toFixed(2)),
+        fullTank,
+        note,
+        driverId: driverId || user.id,
+        member: driverObj.name
+      });
+
+      if (odo > vehicle.currentOdo) vehicle.currentOdo = odo;
+
+      document.getElementById("fOdo").value = "";
+      document.getElementById("fAmount").value = "";
+      document.getElementById("fQty").value = "";
+      document.getElementById("fRate").value = "";
+      document.getElementById("fNote").value = "";
+      document.getElementById("fFullTank").checked = false;
+      lastEditedFields = [];
+
+      saveState();
+      showToast("Fuel entry saved!");
+    };
+
+    // ==========================================
+    // TRIPS & EXPENSES
+    // ==========================================
+    window.addTrip = function(e) {
+      e.preventDefault();
+      const vehId = document.getElementById("selVehicle").value;
+      const vehicle = getVisibleVehicles().find(v => v.id === vehId);
+      if (!vehicle) return;
+
+      const desc = document.getElementById("tripDesc").value.trim();
+      const start = parseFloat(document.getElementById("tripStart").value);
+      const end = parseFloat(document.getElementById("tripEnd").value);
+      const date = document.getElementById("tripDate").value;
+
+      if (end <= start) {
+        showToast("End odometer must be greater than Start odometer", true);
+        return;
+      }
+
       const user = getActiveUser();
       const driverId = document.getElementById("tripDriver").value;
       const driverObj = getActiveDropdownDrivers().find(d => d.id === driverId) || { name: user.name || "Driver" };
 
       dbState.trips.push({
-// ... existing code ... -->
+        id: "tr_" + Date.now(),
+        vehId,
+        desc,
+        start,
+        end,
+        dist: parseFloat((end - start).toFixed(1)),
+        date,
+        driverId: driverId || user.id,
+        member: driverObj.name
+      });
+
+      if (end > vehicle.currentOdo) vehicle.currentOdo = end;
+      document.getElementById("tripDesc").value = "";
+      document.getElementById("tripEnd").value = "";
+      saveState();
+      showToast("Trip logged!");
+    };
+
+    function getFilteredTripsForExport() {
+      const vehId = document.getElementById("selVehicle").value;
+      const from = document.getElementById("tripExpFrom").value;
+      const to = document.getElementById("tripExpTo").value;
+
+      return (dbState.trips || []).filter(tr => {
+        if (tr.vehId !== vehId) return false;
+        if (from && tr.date < from) return false;
+        if (to && tr.date > to) return false;
+        return true;
+      }).sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
+
+    function renderTrips() {
+      const user = getActiveUser();
+      const canDelete = !isFamilyContext() || user.role === "owner";
+      const list = getFilteredTripsForExport();
+      const container = document.getElementById("tripList");
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">No trips recorded in selected range.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(tr => `
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
+          <div>
+            <span class="font-bold text-xs text-slate-900 block">${tr.desc}</span>
+            <span class="text-[11px] text-slate-500">${tr.date} • ${tr.start} → ${tr.end} km • By ${tr.member || "Driver"}</span>
+          </div>
+          <div class="text-right">
+            <span class="font-black text-sm text-indigo-600 block">+${tr.dist} km</span>
+            ${canDelete ? `<button type="button" onclick="deleteTrip('${tr.id}')" class="text-[10px] font-bold text-rose-500 hover:underline">Delete</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.deleteTrip = function(id) {
+      const user = getActiveUser();
+      if (isFamilyContext() && user.role !== "owner") {
+        showToast("Only the Family Owner can delete trip records", true);
+        return;
+      }
+      openConfirmModal("Delete Trip?", "Remove this trip entry permanently?", () => {
+        dbState.trips = dbState.trips.filter(t => t.id !== id);
+        saveState();
+        showToast("Trip deleted");
+      });
+    };
+
+    window.saveExpenseEntry = function(e) {
+      e.preventDefault();
+      const vehId = document.getElementById("selVehicle").value;
+      const vehicle = getVisibleVehicles().find(v => v.id === vehId);
+      if (!vehicle) return;
+
+      const category = document.getElementById("expCat").value;
+      const amount = parseFloat(document.getElementById("expAmount").value);
+      const odo = parseFloat(document.getElementById("expOdo").value);
+      const date = document.getElementById("expDate").value;
+      const note = document.getElementById("expNote").value.trim();
+
       const user = getActiveUser();
       const driverId = document.getElementById("expDriver").value;
       const driverObj = getActiveDropdownDrivers().find(d => d.id === driverId) || { name: user.name || "Driver" };
 
       dbState.transactions.push({
-// ... existing code ... -->
-    // Update existing user/driver record IN-PLACE without creating duplicate driver
+        id: "tx_" + Date.now(),
+        vehId,
+        type: "Expense",
+        category,
+        amount: parseFloat(amount.toFixed(2)),
+        odo,
+        date,
+        note,
+        driverId: driverId || user.id,
+        member: driverObj.name
+      });
+
+      if (odo > vehicle.currentOdo) vehicle.currentOdo = odo;
+      document.getElementById("expAmount").value = "";
+      document.getElementById("expNote").value = "";
+      saveState();
+      showToast("Expense recorded!");
+    };
+
+    function renderExpensesList() {
+      const user = getActiveUser();
+      const canDelete = !isFamilyContext() || user.role === "owner";
+      const vehId = document.getElementById("selVehicle").value;
+      const list = (dbState.transactions || [])
+        .filter(t => t.vehId === vehId && t.type === "Expense")
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      const container = document.getElementById("expenseList");
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">No maintenance or other expenses logged yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(ex => `
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
+          <div>
+            <span class="font-bold text-xs text-slate-900 block">🛠️ ${ex.category}</span>
+            <span class="text-[11px] text-slate-500">${ex.date} • Odo: ${ex.odo} km • By ${ex.member || "Driver"}</span>
+            ${ex.note ? `<span class="block text-[10px] text-slate-400">${ex.note}</span>` : ""}
+          </div>
+          <div class="text-right">
+            <span class="font-black text-sm text-amber-600 block">₹${ex.amount.toFixed(0)}</span>
+            ${canDelete ? `<button type="button" onclick="deleteTransaction('${ex.id}')" class="text-[10px] font-bold text-rose-500 hover:underline">Delete</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.deleteTransaction = function(id) {
+      const user = getActiveUser();
+      if (isFamilyContext() && user.role !== "owner") {
+        showToast("Only the Family Owner can delete logs", true);
+        return;
+      }
+      openConfirmModal("Delete Entry?", "Remove this transaction permanently?", () => {
+        dbState.transactions = dbState.transactions.filter(t => t.id !== id);
+        saveState();
+        showToast("Entry deleted");
+      });
+    };
+
+    // ==========================================
+    // REPORTS & SEPARATE EXPORTS
+    // ==========================================
+    function getFilteredReportTransactions() {
+      const vehId = document.getElementById("selVehicle").value;
+      const from = document.getElementById("rptFrom").value;
+      const to = document.getElementById("rptTo").value;
+
+      return (dbState.transactions || []).filter(t => {
+        if (t.vehId !== vehId) return false;
+        if (from && t.date < from) return false;
+        if (to && t.date > to) return false;
+        return true;
+      }).sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
+
+    function renderReports() {
+      const user = getActiveUser();
+      const canDelete = !isFamilyContext() || user.role === "owner";
+      const list = getFilteredReportTransactions();
+
+      let fuelTotal = 0;
+      let expTotal = 0;
+      let minOdo = Infinity;
+      let maxOdo = -Infinity;
+
+      list.forEach(t => {
+        if (t.type === "Fuel") fuelTotal += t.amount;
+        else expTotal += t.amount;
+        if (t.odo < minOdo) minOdo = t.odo;
+        if (t.odo > maxOdo) maxOdo = t.odo;
+      });
+
+      const distDriven = (list.length >= 2 && maxOdo > minOdo) ? (maxOdo - minOdo) : 0;
+      document.getElementById("rptDist").textContent = `${distDriven.toFixed(1)} km`;
+      document.getElementById("rptFuelSpend").textContent = `₹${fuelTotal.toFixed(0)}`;
+      document.getElementById("rptExpSpend").textContent = `₹${expTotal.toFixed(0)}`;
+      document.getElementById("rptTotalSpend").textContent = `₹${(fuelTotal + expTotal).toFixed(0)}`;
+
+      const ledger = document.getElementById("txLedger");
+      if (list.length === 0) {
+        ledger.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">No records in selected date range.</div>`;
+        return;
+      }
+
+      ledger.innerHTML = list.map(t => {
+        const isFuel = t.type === "Fuel";
+        const rateText = isFuel && t.rate ? ` @ ₹${t.rate.toFixed(2)}/L` : "";
+        return `
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm">${isFuel ? "⛽" : "🛠️"}</span>
+                <span class="font-bold text-xs text-slate-900">${isFuel ? `${t.qty} L${rateText}` : t.category}</span>
+              </div>
+              <p class="text-[11px] text-slate-500">${t.date} • Odo: ${t.odo} km • By ${t.member || "Driver"}</p>
+              ${t.note ? `<p class="text-[10px] text-slate-400">${t.note}</p>` : ""}
+            </div>
+            <div class="text-right">
+              <span class="font-black text-sm ${isFuel ? "text-emerald-600" : "text-amber-600"} block">₹${t.amount.toFixed(0)}</span>
+              ${canDelete ? `<button type="button" onclick="deleteTransaction('${t.id}')" class="text-[10px] font-bold text-rose-500 hover:underline">Delete</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function downloadCSVFile(filename, rows) {
+      const csvContent = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      showToast(`Exported ${filename}`);
+    }
+
+    window.exportFuelCSV = function() {
+      const veh = getVisibleVehicles().find(v => v.id === document.getElementById("selVehicle").value);
+      const list = getFilteredReportTransactions().filter(t => t.type === "Fuel");
+      if (!veh || list.length === 0) { showToast("No fuel records to export", true); return; }
+      const rows = [["Date", "Vehicle", "Registration", "Odometer (km)", "Liters", "Price/L (INR)", "Total Paid (INR)", "Full Tank", "Driver", "Notes"]];
+      list.forEach(t => rows.push([t.date, veh.name, veh.reg, t.odo, t.qty, t.rate || (t.amount / t.qty).toFixed(2), t.amount, t.fullTank ? "Yes" : "No", t.member, t.note]));
+      downloadCSVFile(`${veh.reg}_Fuel_History.csv`, rows);
+    };
+
+    window.exportExpensesCSV = function() {
+      const veh = getVisibleVehicles().find(v => v.id === document.getElementById("selVehicle").value);
+      const list = getFilteredReportTransactions().filter(t => t.type === "Expense");
+      if (!veh || list.length === 0) { showToast("No expense records to export", true); return; }
+      const rows = [["Date", "Vehicle", "Registration", "Category", "Odometer (km)", "Amount (INR)", "Paid By", "Workshop / Notes"]];
+      list.forEach(t => rows.push([t.date, veh.name, veh.reg, t.category, t.odo, t.amount, t.member, t.note]));
+      downloadCSVFile(`${veh.reg}_Expenses.csv`, rows);
+    };
+
+    window.exportTripsCSV = function() {
+      const veh = getVisibleVehicles().find(v => v.id === document.getElementById("selVehicle").value);
+      const list = getFilteredTripsForExport();
+      if (!veh || list.length === 0) { showToast("No trip records to export", true); return; }
+      const rows = [["Date", "Vehicle", "Registration", "Route / Purpose", "Start Odo", "End Odo", "Distance (km)", "Driver"]];
+      list.forEach(tr => rows.push([tr.date, veh.name, veh.reg, tr.desc, tr.start, tr.end, tr.dist, tr.member]));
+      downloadCSVFile(`${veh.reg}_Trip_History.csv`, rows);
+    };
+
+    window.exportTotalVehicleCSV = function() {
+      const veh = getVisibleVehicles().find(v => v.id === document.getElementById("selVehicle").value);
+      const list = getFilteredReportTransactions();
+      if (!veh || list.length === 0) { showToast("No records to export", true); return; }
+      const rows = [["Date", "Type", "Category", "Odometer (km)", "Liters", "Price/L (INR)", "Amount (INR)", "Driver", "Notes"]];
+      list.forEach(t => rows.push([t.date, t.type, t.category, t.odo, t.qty || "-", t.rate || "-", t.amount, t.member, t.note]));
+      downloadCSVFile(`${veh.reg}_Complete_Report.csv`, rows);
+    };
+
+    window.printSection = function(title, elementId) {
+      const veh = getVisibleVehicles().find(v => v.id === document.getElementById("selVehicle").value);
+      const content = document.getElementById(elementId).innerHTML;
+      const printArea = document.getElementById("printArea");
+      printArea.innerHTML = `
+        <h1 style="font-size:18px;font-weight:900;margin-bottom:4px;">FuelTrack Pro — ${title}</h1>
+        <p style="font-size:12px;color:#555;margin-bottom:14px;">Vehicle: ${veh ? veh.name : ""} (${veh ? veh.reg : ""}) • Generated: ${getTodayISO()}</p>
+        <div>${content}</div>
+      `;
+      printArea.classList.remove("hidden");
+      window.print();
+      printArea.classList.add("hidden");
+    };
+
+    // ==========================================
+    // SETTINGS: ROLE ISOLATION, PROFILE & GARAGE
+    // ==========================================
+    window.openSettingsModal = function(focusSection) {
+      try {
+        renderSettingsLists();
+        const modal = document.getElementById("settingsModal");
+        modal.classList.remove("hidden");
+        if (focusSection === "garage") {
+          const sec = document.getElementById("settingsGarageSection");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (focusSection === "family") {
+          const sec = document.getElementById("settingsFamilySection");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      } catch (err) {
+        console.error("Failed to open Settings modal:", err);
+        showToast("Settings opened with recovery", true);
+        document.getElementById("settingsModal").classList.remove("hidden");
+      }
+    };
+
+    window.closeSettingsModal = function() {
+      document.getElementById("settingsModal").classList.add("hidden");
+    };
+
+    window.switchActiveAccount = function() {
+      dbState.activeUserId = document.getElementById("accountRoleSelect").value;
+      saveState();
+      attachFamilyCloudListener();
+      const user = getActiveUser();
+      showToast(`Switched to ${user.name || "Profile"} (${user.role.toUpperCase()})`);
+    };
+
     window.updateDefaultUserNameInPlace = function() {
       const newName = document.getElementById("setDefaultUserName").value.trim();
       if (!newName) {
@@ -738,8 +1977,7 @@
       const oldName = user.name;
       user.name = newName;
 
-      // Update driver record in-place if exists, or register once under user.id
-      const drv = dbState.drivers.find(d => d.id === user.id);
+      const drv = (dbState.drivers || []).find(d => d.id === user.id);
       if (drv) {
         drv.name = newName;
         drv.active = true;
@@ -747,18 +1985,55 @@
         dbState.drivers.unshift({ id: user.id, name: newName, isFamily: user.inFamily, active: true });
       }
 
-      // Update historical transaction & trip labels tied to this driverId
-      dbState.transactions.forEach(t => {
+      (dbState.transactions || []).forEach(t => {
         if (t.driverId === user.id || (oldName && t.member === oldName)) t.member = newName;
       });
-      dbState.trips.forEach(tr => {
+      (dbState.trips || []).forEach(tr => {
         if (tr.driverId === user.id || (oldName && tr.member === oldName)) tr.member = newName;
       });
 
+      saveUserCloudMetadata();
       saveState();
       showToast(`Default name set to "${newName}"!`);
     };
-// ... existing code ... -->
+
+    window.addFamilyMember = function() {
+      const user = getActiveUser();
+      if (user.role !== "owner") {
+        showToast("Only the Family Owner can add family members", true);
+        return;
+      }
+      const name = document.getElementById("newFamilyMemberName").value.trim();
+      if (!name) return;
+
+      const newId = "u_fam_" + Date.now();
+      dbState.accounts.push({ id: newId, name, role: "member", inFamily: true });
+      dbState.drivers.push({ id: newId, name, isFamily: true, active: true });
+      document.getElementById("newFamilyMemberName").value = "";
+      saveState();
+      showToast(`${name} added to Family Group!`);
+    };
+
+    window.removeFamilyMemberByOwner = function(memberId) {
+      const user = getActiveUser();
+      if (user.role !== "owner") return;
+      const target = dbState.accounts.find(a => a.id === memberId);
+      if (!target || target.role === "owner") return;
+
+      openConfirmModal(
+        "Remove Family Member?",
+        `Remove ${target.name || "this member"} from the Family Group? Their past fuel and trip records will remain preserved.`,
+        () => {
+          target.inFamily = false;
+          target.role = "individual";
+          const drv = dbState.drivers.find(d => d.id === memberId);
+          if (drv) drv.active = false;
+          saveState();
+          showToast(`${target.name || "Member"} removed from Family Group`);
+        }
+      );
+    };
+
     window.exitFamilyGroup = function() {
       const user = getActiveUser();
       if (user.role !== "member") return;
@@ -770,7 +2045,9 @@
           user.role = "individual";
           const drv = dbState.drivers.find(d => d.id === user.id);
           if (drv) drv.active = false;
+          saveUserCloudMetadata();
           saveState();
+          attachFamilyCloudListener();
           showToast("Exited Family Group — switched to blank Individual Mode");
         }
       );
@@ -787,13 +2064,15 @@
         if (drv) { drv.isFamily = true; drv.active = true; drv.name = user.name.trim(); }
         else dbState.drivers.push({ id: user.id, name: user.name.trim(), isFamily: true, active: true });
       }
+      saveUserCloudMetadata();
       saveState();
       attachFamilyCloudListener();
       showToast(`Created Family Group (${newCode})!`);
     };
 
-    window.joinFamilyByCode = function() {
-      const rawCode = (document.getElementById("joinSyncCodeInput").value || "").trim().toUpperCase();
+    window.joinFamilyByCode = function(inputId = "joinSyncCodeInput") {
+      const inputEl = document.getElementById(inputId);
+      const rawCode = (inputEl ? inputEl.value : "").trim().toUpperCase();
       if (!rawCode) {
         showToast("Enter a valid Family Sync Code", true);
         return;
@@ -808,23 +2087,109 @@
         else dbState.drivers.push({ id: user.id, name: user.name.trim(), isFamily: true, active: true });
       }
 
+      if (inputEl) inputEl.value = "";
       localStorage.setItem(STORAGE_KEY, JSON.stringify(dbState));
+      saveUserCloudMetadata();
       attachFamilyCloudListener();
       refreshAllUI();
       showToast(`Joined Family Group (${rawCode})!`);
     };
-// ... existing code ... -->
+
+    window.copyFamilySyncCode = function() {
+      const code = dbState.familyInviteCode || "FT-0000";
+      const temp = document.createElement("textarea");
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast(`Copied Sync Code: ${code}`);
+      } catch (e) {
+        showToast(`Sync Code: ${code}`);
+      }
+      document.body.removeChild(temp);
+    };
+
+    window.addExternalDriver = function() {
+      const name = document.getElementById("newDriverInput").value.trim();
+      if (!name) return;
+      dbState.drivers.push({
+        id: "drv_" + Date.now(),
+        name,
+        isFamily: false,
+        active: true
+      });
+      document.getElementById("newDriverInput").value = "";
+      saveState();
+      showToast(`Driver "${name}" added`);
+    };
+
+    window.removeNonFamilyDriver = function(driverId) {
+      const drv = dbState.drivers.find(d => d.id === driverId);
+      if (!drv) return;
+      if (drv.isFamily) {
+        showToast("Remove family members from the Family Group section above", true);
+        return;
+      }
+      openConfirmModal(
+        "Remove Driver?",
+        `Remove ${drv.name} from active drivers? All past entries logged by ${drv.name} will be preserved.`,
+        () => {
+          drv.active = false;
+          saveState();
+          showToast(`${drv.name} removed (logs preserved)`);
+        }
+      );
+    };
+
     function renderSettingsLists() {
       const user = getActiveUser();
       const isOwner = user.role === "owner";
 
+      // Account Auth Info
+      const authLabel = document.getElementById("authAccountLabel");
+      const uidLabel = document.getElementById("authUidLabel");
+      const btnSignIn = document.getElementById("btnOpenLoginFromSettings");
+      const btnSignOut = document.getElementById("btnSignOut");
+
+      if (currentFirebaseUser && !currentFirebaseUser.isAnonymous) {
+        authLabel.textContent = currentFirebaseUser.displayName || currentFirebaseUser.email || "Signed In User";
+        uidLabel.textContent = currentFirebaseUser.email || `UID: ${currentFirebaseUser.uid.slice(0, 12)}...`;
+        btnSignIn.classList.add("hidden");
+        btnSignOut.classList.remove("hidden");
+      } else {
+        authLabel.textContent = "Guest / Local Session";
+        uidLabel.textContent = "Sign in with Google or Email to link across phones";
+        btnSignIn.classList.remove("hidden");
+        btnSignOut.classList.add("hidden");
+      }
+
       // 1. Account Switcher & Role Badge
-      document.getElementById("accountRoleSelect").innerHTML = dbState.accounts.map(acc => {
+      document.getElementById("accountRoleSelect").innerHTML = (dbState.accounts || []).map(acc => {
         const tag = acc.role === "owner" ? "Family Owner" : (acc.inFamily ? "Family Member" : "Individual");
         const label = acc.name && acc.name.trim() ? acc.name.trim() : "Unnamed Profile";
         return `<option value="${acc.id}" ${acc.id === user.id ? "selected" : ""}>${label} (${tag})</option>`;
       }).join("");
-// ... existing code ... -->
+
+      const badge = document.getElementById("roleBadge");
+      const hint = document.getElementById("rolePermissionHint");
+      if (user.role === "owner") {
+        badge.textContent = "FAMILY OWNER";
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500 text-slate-950";
+        hint.textContent = "Family Owner has full control: add/delete vehicles, manage family members, and delete logs.";
+      } else if (user.inFamily) {
+        badge.textContent = "FAMILY MEMBER";
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-500 text-white";
+        hint.textContent = "Family Member: Can view/add entries & add vehicles, cannot delete vehicles/logs, and can exit anytime.";
+      } else {
+        badge.textContent = "INDIVIDUAL";
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950";
+        hint.textContent = "Individual Mode: Completely isolated personal workspace.";
+      }
+
+      // 2. Profile Name Input
+      document.getElementById("setDefaultUserName").value = user.name || "";
+
       // 3. Family Group Controls
       const code = dbState.familyInviteCode || generateFamilyCode();
       document.getElementById("familyInviteBadge").textContent = `CODE: ${code}`;
@@ -838,20 +2203,20 @@
       document.getElementById("individualFamilyControls").classList.toggle("hidden", user.inFamily);
 
       if (user.inFamily && user.role === "owner") {
-        const famAccounts = dbState.accounts.filter(a => a.inFamily);
+        const famAccounts = (dbState.accounts || []).filter(a => a.inFamily);
         document.getElementById("familyMembersList").innerHTML = famAccounts.map(m => {
           const displayMember = m.name && m.name.trim() ? m.name.trim() : "Unnamed Owner (Set name above)";
           return `
-          <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 flex items-center justify-between">
-            <div>
-              <span class="font-bold text-xs text-slate-900">${displayMember}</span>
-              <span class="ml-1.5 text-[10px] font-bold uppercase ${m.role === "owner" ? "text-emerald-600" : "text-indigo-600"}">${m.role}</span>
+            <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 flex items-center justify-between">
+              <div>
+                <span class="font-bold text-xs text-slate-900">${displayMember}</span>
+                <span class="ml-1.5 text-[10px] font-bold uppercase ${m.role === "owner" ? "text-emerald-600" : "text-indigo-600"}">${m.role}</span>
+              </div>
+              ${m.role !== "owner"
+                ? `<button type="button" onclick="removeFamilyMemberByOwner('${m.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[10px]">Remove</button>`
+                : `<span class="text-[10px] font-bold text-slate-400">Admin</span>`}
             </div>
-            ${m.role !== "owner"
-              ? `<button onclick="removeFamilyMemberByOwner('${m.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[10px]">Remove from Family</button>`
-              : `<span class="text-[10px] font-bold text-slate-400">Admin</span>`}
-          </div>
-        `;
+          `;
         }).join("");
       }
 
@@ -865,7 +2230,7 @@
               <span class="ml-1.5 text-[10px] font-semibold ${d.isFamily ? "text-indigo-600" : "text-slate-400"}">${d.isFamily ? "• Family Member" : "• Driver"}</span>
             </div>
             ${!d.isFamily
-              ? `<button onclick="removeNonFamilyDriver('${d.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[10px]">Remove</button>`
+              ? `<button type="button" onclick="removeNonFamilyDriver('${d.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[10px]">Remove</button>`
               : `<span class="text-[10px] text-slate-400 font-semibold">Protected</span>`}
           </div>
         `).join("")
@@ -885,7 +2250,7 @@
               <span class="block text-[10px] text-slate-500">${v.reg} • Odo: ${v.currentOdo} km • ${v.fuelType}</span>
             </div>
             ${canDeleteVehicle
-              ? `<button onclick="deleteVehicle('${v.id}')" class="text-[11px] font-bold text-rose-600 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 shrink-0">Delete</button>`
+              ? `<button type="button" onclick="deleteVehicle('${v.id}')" class="text-[11px] font-bold text-rose-600 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 shrink-0">Delete</button>`
               : `<span class="text-[10px] font-semibold text-slate-400 shrink-0">Owner-only delete</span>`}
           </div>
         `).join("")
@@ -897,7 +2262,7 @@
           <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="font-bold text-xs text-slate-900 break-words">${v.name}</span>
-              <button onclick="openServiceModal('${v.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-500 shrink-0">Edit Dates</button>
+              <button type="button" onclick="openServiceModal('${v.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-500 shrink-0">Edit Dates</button>
             </div>
             <p class="text-[11px] text-slate-600">🔧 Service: <strong>${v.serviceOdo} km</strong> or <strong>${v.serviceDate}</strong></p>
             <p class="text-[11px] text-slate-600">🛡️ Ins: <strong>${v.insDate}</strong> | 💨 PUC: <strong>${v.pucDate}</strong></p>
@@ -908,7 +2273,50 @@
       // 7. Factory Reset restricted to Owner in family mode
       document.getElementById("btnFactoryReset").classList.toggle("hidden", isFamilyContext() && !isOwner);
     }
-// ... existing code ... -->
+
+    // ==========================================
+    // VEHICLE GARAGE CRUD
+    // ==========================================
+    window.addVehicle = function(e) {
+      e.preventDefault();
+      const targetArray = isFamilyContext() ? dbState.vehicles : dbState.individualVehicles;
+      if (targetArray.length >= MAX_VEHICLES) {
+        showToast("Vehicle limit (20) reached!", true);
+        return;
+      }
+
+      const name = document.getElementById("vehName").value.trim();
+      const reg = document.getElementById("vehReg").value.trim().toUpperCase();
+      const fuelType = document.getElementById("vehFuel").value;
+      const tank = parseFloat(document.getElementById("vehTank").value) || 40;
+      const odo = parseFloat(document.getElementById("vehOdo").value) || 0;
+
+      const newId = "v_" + Date.now();
+      targetArray.push({
+        id: newId,
+        name,
+        reg,
+        fuelType,
+        tank,
+        currentOdo: odo,
+        serviceOdo: odo + 10000,
+        serviceDate: addDaysISO(180),
+        insDate: addDaysISO(365),
+        pucDate: addDaysISO(180)
+      });
+
+      document.getElementById("vehName").value = "";
+      document.getElementById("vehReg").value = "";
+      document.getElementById("vehTank").value = "";
+      document.getElementById("vehOdo").value = "";
+
+      saveState();
+      document.getElementById("selVehicle").value = newId;
+      onVehicleChange();
+      closeSettingsModal();
+      showToast(`${name} added to Vehicle Garage!`);
+    };
+
     window.deleteVehicle = function(id) {
       const user = getActiveUser();
       if (isFamilyContext() && user.role !== "owner") {
@@ -927,4 +2335,60 @@
         showToast("Vehicle deleted");
       });
     };
-// ... existing code ... -->
+
+    // ==========================================
+    // COMPLIANCE MODAL & BACKUP
+    // ==========================================
+    window.openServiceModal = function(vehId) {
+      const v = getVisibleVehicles().find(x => x.id === vehId);
+      if (!v) return;
+      document.getElementById("servVehId").value = v.id;
+      document.getElementById("servModalTitle").textContent = `Schedule: ${v.name}`;
+      document.getElementById("servNewOdo").value = v.serviceOdo;
+      document.getElementById("servNewDate").value = v.serviceDate;
+      document.getElementById("servInsDate").value = v.insDate;
+      document.getElementById("servPucDate").value = v.pucDate;
+      document.getElementById("serviceModal").classList.remove("hidden");
+    };
+
+    window.closeServiceModal = function() {
+      document.getElementById("serviceModal").classList.add("hidden");
+    };
+
+    window.processComplianceUpdate = function(e) {
+      e.preventDefault();
+      const vehId = document.getElementById("servVehId").value;
+      const v = getVisibleVehicles().find(x => x.id === vehId);
+      if (!v) return;
+
+      v.serviceOdo = parseFloat(document.getElementById("servNewOdo").value);
+      v.serviceDate = document.getElementById("servNewDate").value;
+      v.insDate = document.getElementById("servInsDate").value;
+      v.pucDate = document.getElementById("servPucDate").value;
+
+      closeServiceModal();
+      saveState();
+      showToast("Schedules updated!");
+    };
+
+    window.exportAllDataJSON = function() {
+      const blob = new Blob([JSON.stringify(dbState, null, 2)], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `FuelTrackPro_Backup_${getTodayISO()}.json`;
+      link.click();
+      showToast("Full backup downloaded!");
+    };
+
+    window.promptFactoryReset = function() {
+      openConfirmModal("Factory Reset?", "Clear all vehicles, logs, and settings back to a blank state?", () => {
+        dbState = createBlankState();
+        localStorage.removeItem(STORAGE_KEY);
+        saveState();
+        closeSettingsModal();
+        showToast("Reset to clean blank state!");
+      });
+    };
+  </script>
+</body>
+</html>
